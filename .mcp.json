@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "anchrs": {
+      "type": "http",
+      "url": "https://anchrs.com/mcp"
+    }
+  }
+}

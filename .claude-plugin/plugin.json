@@ -1,0 +1,23 @@
+{
+  "name": "anchrs",
+  "version": "0.5.2",
+  "description": "Turn supplied notes and conversations into saved flashcards, quiz yourself with spaced repetition, and return to review what you learn.",
+  "author": {
+    "name": "Torrey Payne",
+    "email": "torrey@anchrs.com",
+    "url": "https://anchrs.com"
+  },
+  "homepage": "https://anchrs.com/integrations/mcp",
+  "keywords": [
+    "flashcards",
+    "spaced repetition",
+    "study",
+    "quiz",
+    "review",
+    "notes",
+    "learning"
+  ],
+  "license": "MIT",
+  "icon": "./assets/anchrs-logo.png",
+  "privacyPolicyUrl": "https://anchrs.com/privacy_policy"
+}
