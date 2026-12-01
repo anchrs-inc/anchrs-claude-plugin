@@ -1,6 +1,6 @@
 ---
 name: review-flashcards
-description: Quiz the learner on saved Anchrs flashcards or review cards due now. Use the ordinary scheduler when saving learner-chosen ratings; explicit practice without saving uses account reads only. Excludes one-off quizzes from supplied material, creating cards, reminders, and explicitly requested assistant-selected next-review dates.
+description: Check how many saved Anchrs flashcards are due, explain due status, or quiz the learner on cards ready now. Use the ordinary scheduler when saving learner-chosen ratings; explicit practice without saving uses account reads only. Excludes one-off quizzes from supplied material, creating cards, reminders, and explicitly requested assistant-selected next-review dates.
 ---
 
 # Review Anchrs flashcards
@@ -16,6 +16,64 @@ dates. If the user explicitly asks you to choose the next review dates, use
 the bundled `conversational-review` skill instead. Do not switch scheduling
 paths because a returned card's current scheduler is `plugin_adaptive` or the
 batch is `mixed`; an ordinary review resumes backend scheduling.
+
+## Keep one account for this session
+
+- Drafts and explanations need no connection. Before account work, honor the
+  user's explicit connection or this session's verified choice. If several
+  connections remain plausible, ask once using host-provided labels before
+  private reads, including `get_account`; do not probe every account. A plugin
+  name alone does not choose among its connections. With one available
+  connection, proceed without an account-choice question.
+- Verify the chosen connection with `get_account` before the first workflow
+  read or write and after reconnecting. Retain its returned stable `id` separately
+  from its display name (`account.id` in view results). Never infer identity from
+  “Primary,” a plugin name,
+  card counts, or the account signed into the website. An unexpected identity
+  change stops dependent work until the user chooses how to proceed.
+- Keep the same host tool namespace and, when supplied, `link_id` for every
+  page, preview, save, review, completion and retry. `link_id` belongs to the
+  host's connection selector, not Anchrs tool arguments or widget payloads.
+  When a tool advertises `expected_profile_id`, pass that verified profile ID;
+  it asserts the bearer account and never selects or switches accounts. Never
+  invent either identifier or send an unadvertised argument.
+- Keep results from different accounts separate. Read several accounts or
+  combine their totals only when the user explicitly requests that scope;
+  avoid counting the same verified account twice through duplicate connections.
+  An empty result, authentication/scope failure or account mismatch is not
+  permission to try another connection. Stop dependent calls on such failures.
+- On an explicit account switch, stop using the old view except to recover an
+  uncertain save on its original connection. Discard active deck/card selections,
+  cursors, versions and approvals before a new workflow.
+  Preserve old receipts and unresolved requests with their original connection,
+  payload and retry key for recovery; never move or repeat them in the new
+  account. Resolve an uncertain save on its original connection before retrying
+  that logical operation. Verify the new account and obtain any new approval.
+- Account selection does not change the review mode: ordinary saved reviews use
+  the selected connection's embedded quiz when supported, as described below
+  or in `review-flashcards`. Do not start a parallel chat quiz.
+
+## Make due status clear
+
+- **Due now** means ready to review now: newly saved cards and cards whose next
+  scheduled review time has arrived. Cards scheduled for later, including those
+  still snoozed, wait until they become available. Due is a review recommendation,
+  not a deadline or a measure of mastery. An explanation alone needs no account
+  tools.
+- For “How many cards are due?” or another status-only request, verify the account
+  as above, then call `get_review_status` with the optional owned `deck_id` and
+  advertised `expected_profile_id`. This read does not start a quiz or save a
+  review. Resolve named decks with `list_decks` when needed.
+- Report `review_status.total_due` with its scope: the returned `deck_name`, or
+  **all decks** when `deck_id` is null (including cards without a deck). It is a
+  snapshot at `as_of`, not a continuously live count. Do not infer the total from
+  a returned batch's length, `has_more`, saved-review count, or total card count.
+  If the status tool is unavailable, `get_study_progress.cards_due` provides a
+  scoped snapshot; do not open a quiz solely to answer a count question.
+- Explain the distinction when a batch is smaller than the queue: for example,
+  “47 cards are due now across all decks; this batch loads 20.” Use only returned
+  values. **Again** can leave a card due immediately, so a saved review does not
+  necessarily reduce the due count. Refresh status before reporting a new total.
 
 ## Start a bounded session
 
@@ -41,10 +99,12 @@ batch is `mixed`; an ordinary review resumes backend scheduling.
    the current batch size, so do not direct the learner to use it when that
    would exceed their remaining count; open a smaller batch after the previous
    one is confirmed complete. For a timed session, explain briefly that the
-   learner needs to stop when their time is up; the
+   learner needs to choose **Finish session** when their time is up; the
    view has no timer. Never start another batch after a stop request.
-   This tool returns `has_more`, not a pagination cursor. Do not poll or fetch
-   competing batches while the learner is using the view.
+   Use the returned `review_status` for the total due now and distinguish it
+   from the number of cards in this batch. This tool returns `has_more`, not a
+   pagination cursor. Do not poll or fetch competing batches while the learner
+   is using the view.
    For explicit practice without saving, use `list_flashcards(due_only: true)`
    instead: its `question` and `answer` fields support recall without opening
    the rating widget, whose buttons persist reviews. Continue with
@@ -56,19 +116,39 @@ batch is `mixed`; an ordinary review resumes backend scheduling.
 
 ## Use the embedded quiz
 
-- After opening the view, give a short orientation such as: “Use **Reveal
-  answer**, then choose **Again**, **Hard**, **Good** or **Easy** in the quiz.”
+- After opening the view, give a short orientation using the returned due total
+  and scope, then the controls, such as: “Use **Reveal answer**, then choose
+  **Again**, **Hard**, **Good** or **Easy** in the quiz.”
   Then wait for the learner to use its controls. Keep the front, answer reveal,
   rating and next-card flow in the view. Do not repeat its questions or answers
   in chat or ask the learner to type answers, ratings, “next” or “refresh.”
   If they type “Reveal answer” or a rating while the view is active, point them
   to that control in the quiz; this alone is not a request to switch interfaces.
-- The view calls `submit_review`, completes its own batch, and refreshes the
+- For faster review, the learner can choose **Batch** in the quiz: default
+  three rows, adjustable from two to five. Recall every row, choose **Reveal
+  answers**, select each row's rating, then submit them together. A final table
+  may contain one card. Each rating is chosen separately; never fill in ratings
+  for the learner. The table size does not change `get_due_cards.limit`, extend
+  a requested session, or change `auto_continue`.
+- The view calls `submit_review` for a single card or `submit_review_batch`
+  for a table, completes its own loaded batch, and refreshes the
   due queue automatically unless `auto_continue` is false. Do not make those
   calls on its behalf, submit a second rating, or replay reviews to obtain
   receipts. When automatic continuation is disabled, let the learner choose
   **Review more** only if they want to extend the agreed session; do not prompt
   them to continue after they have reached a requested stopping point.
+- To stop before the loaded batch ends, the learner can choose **Finish session**.
+  This keeps confirmed reviews and prevents automatic continuation. If Batch
+  ratings are staged but unsaved, the view asks **Discard unsaved ratings and
+  finish** or **Keep reviewing**; finishing must not submit those choices. If a
+  save is pending or uncertain, finish intent is retained while the view resolves
+  that original save with its existing retry payload and key. Do not tell the
+  learner the pending rating was discarded or start a replacement chat save.
+  The view completes only confirmed saved review IDs; zero saved reviews need
+  no completion call. After finishing, **Start new session** is an explicit
+  choice, not permission to fetch again automatically. Chat cannot press these
+  controls: after a stop request, briefly point to Finish session if needed,
+  then stop the review flow rather than continuing the quiz in chat.
 - If widget receipts are not visible in the conversation, do not invent review
   IDs or assume a saved count. Let the view finish and describe only a verified
   outcome. Resolve an uncertain widget save through its retry control before
@@ -92,7 +172,8 @@ batch is `mixed`; an ordinary review resumes backend scheduling.
 ## Conversation-led recall, rate and save
 
 - For an explicit chat-only session or a host known not to support MCP App views,
-  use `list_flashcards(due_only: true)` with
+  use `get_review_status` to state the scoped due total and briefly explain
+  **due now** before starting. Then use `list_flashcards(due_only: true)` with
   the requested deck and count, then `get_flashcard(id: card_id)` for each card's
   current `review_version` before recall. This avoids mounting a competing
   rating view. Skip cards whose fresh state is no longer due unless the learner
@@ -138,10 +219,26 @@ batch is `mixed`; an ordinary review resumes backend scheduling.
   rejected, read the current card with `get_flashcard(id: card_id)` (this read
   takes `id`, not `card_id`) and ask the learner to continue with the changed
   card/state before submitting a fresh review.
-- Retry a failed completion with the same set of saved IDs; those reviews are
-  already saved, so never resubmit their ratings. If a failure cannot be
+- Distinguish explicit terminal review outcomes in `_meta.review_outcome` from
+  generic uncertain errors. `review_unavailable` means that submission saved
+  no reviews because its card is unavailable; preserve any earlier confirmed
+  receipts and stop that affected submission. `review_receipt_erased` means the
+  operation was previously saved but later deletion removed its receipt; do not
+  claim it never saved, retry with a new key, or replay its rating. Stop that
+  affected flow and explain the result. `review_session_unavailable` means
+  completion cannot verify all saved IDs, for example after deletion; do not
+  resubmit ratings, repeat that terminal completion, or claim it completed.
+  An already active view handles these states itself. These meanings require
+  the explicit returned outcome; a generic error or failed read is insufficient.
+- Retry an uncertain or transient completion failure with the same saved IDs;
+  those reviews are already saved, so never resubmit their ratings. If a failure cannot be
   resolved, distinguish confirmed reviews from pending completion or unknown
   outcomes. Report missing permissions without bypassing them.
-- Summarize confirmed saved reviews and any remaining work. Review counts and
+- Summarize confirmed saved reviews and any remaining work. Reaching a requested
+  count or finishing a batch is not the same as clearing the due queue. Use a
+  fresh `get_review_status` result before reporting the remaining total or saying
+  the learner is caught up, and keep that statement within its returned scope.
+  If the count cannot be refreshed, say the remaining total is unconfirmed;
+  confirmed saved reviews remain saved. Review counts and
   schedules are not measured retention or mastery. This workflow creates no
   reminder, calendar event, or autonomous future study session.

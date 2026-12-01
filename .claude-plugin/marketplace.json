@@ -1,0 +1,15 @@
+{
+  "name": "anchrs",
+  "description": "Anchrs Flashcards for Claude: create, review and manage spaced-repetition flashcards.",
+  "owner": {
+    "name": "Anchrs",
+    "url": "https://anchrs.com"
+  },
+  "plugins": [
+    {
+      "name": "anchrs",
+      "source": "./",
+      "description": "Turn supplied notes and conversations into saved flashcards, quiz yourself with spaced repetition, and return to review what you learn."
+    }
+  ]
+}

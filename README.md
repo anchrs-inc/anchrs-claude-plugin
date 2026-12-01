@@ -1,97 +1,76 @@
-# Anchrs Flashcards
+# Anchrs Flashcards for Claude
 
-Turn notes and conversation excerpts you supply into flashcards, then return to
-review them with the same private decks and spaced-repetition schedule you use
-on [Anchrs](https://anchrs.com).
+Turn notes and conversations into flashcards, then review them with spaced
+repetition. The cards, decks and review schedule are the same ones you use on
+[Anchrs](https://anchrs.com).
 
-This plugin bundles four skills and a connection to the Anchrs remote MCP
+This plugin contains five skills and a connection to the Anchrs remote MCP
 server at `https://anchrs.com/mcp`. It contains no local server, executable,
-hook, API key, OAuth secret or account credentials.
+hook, API key or credentials.
 
-## What you can do
+## Install
 
-- **onboarding:** Check your connection, create your first cards and review one
-  saved card.
+In Claude Code:
+
+```
+/plugin install anchrs --marketplace anchrs-inc/anchrs-claude-plugin
+```
+
+In the Claude apps, add Anchrs from the plugin or connector directory once it is
+listed there.
+
+## Connect your Anchrs account
+
+The first time Claude uses an Anchrs tool, it asks you to sign in on anchrs.com
+and approve the requested permissions: reading and editing your flashcards,
+recording reviews, and reading typing-practice results. Anchrs is for adults 18
+and older. Drafting cards or explaining a topic needs no account access.
+
+## Skills
+
+- **onboarding:** Check your connection, create your first cards and review one.
 - **create-flashcards:** Draft cards from material you provide, preview the exact
-  content and destination, then save after your approval. Draft-only requests
-  can stay in the conversation without account access.
-- **review-flashcards:** Review saved cards using your chosen recall ratings and
-  Anchrs' ordinary scheduler. Compatible hosts show an embedded quiz with
-  answer reveal and rating controls. Chat review is available when requested
-  or when the host cannot show the quiz. Practice without saving leaves review
-  history and schedules unchanged.
-- **conversational-review:** When you explicitly request it, use recent review
-  context and your chosen rating to propose an explained next-review date.
-  Anchrs validates and saves that date. Ordinary reviews keep their existing
-  scheduling behavior.
+  cards and destination deck, and save them only after you approve.
+- **manage-flashcards:** Find saved cards, edit their wording, or permanently
+  delete one card you select.
+- **review-flashcards:** Review due cards with the ratings you choose. Claude
+  apps that support interactive views show a quiz with answer reveal and rating
+  buttons; chat review and practice without saving are also available.
+- **conversational-review:** When you ask for it, Claude proposes an explained
+  next-review date from your recent reviews, and Anchrs validates and saves it.
 
-The connector also supports approved card edits, study counts and read-only
-completed typing-practice statistics. It does not delete decks or cards,
-write typing history, retrieve other chats or files, or measure mastery and
-retention. Scheduling a review does not create a reminder.
-
-## Connect your account
-
-An Anchrs account and an authenticated connector are required for account reads
-and saved changes. MCP access is free; Claude's own plan requirements apply.
-Installing the skills does not itself authorize account access.
-
-For the current custom-connector setup, open Claude's **Customize > Connectors**
-and add `https://anchrs.com/mcp` using Streamable HTTP and OAuth. Anchrs or your
-workspace administrator supplies the registered client settings. Sign in only
-on Anchrs and review the requested permissions. Never put your password,
-OAuth secret or access token in a chat or in this package.
-
-Connection requirements and support are available in the
-[Anchrs MCP guide](https://anchrs.com/integrations/mcp). The remote MCP connector
-was submitted to Anthropic's directory on November 15, 2026, and was observed
-**In review**. This separate plugin bundle has not been submitted. Neither
-status establishes approval or a published listing.
+The connection also reports study progress and typing-practice statistics. Anki
+imports uploaded on the Anchrs website can be previewed and finished in Claude
+from the import page link. The first 100 imported cards per account are free;
+larger imports need an Anchrs Premium subscription. Scheduling a review does not
+create a reminder.
 
 ## Try it
 
-- "Prepare five flashcards about recursion in my Algorithms deck. Show me
-  before saving."
-- "Help me review five due Anchrs cards and save the ratings I choose."
+- "Make five flashcards about recursion for my Algorithms deck. Show me before
+  saving."
+- "Quiz me on my due Anchrs cards."
 - "Quiz me on my saved cards without saving ratings or changing schedules."
-- "Show my Anchrs study progress for the last 30 days and explain what the
-  counts mean."
+- "Show my Anchrs study progress for the last 30 days."
 
-## Your data
+## Privacy
 
-The connection can access only the Anchrs account you authorize. Requested tool
-results go to Claude. Approved saved cards, card edits, ratings and explicitly
-requested adaptive-review explanations are stored in Anchrs. Ordinary reviews
-and adaptive reviews share the same account history.
-
-Disconnecting in [Anchrs Connections](https://anchrs.com/settings/connections) revokes
-future access; it does not erase data already present in Claude conversations.
-See the [Anchrs privacy policy](https://anchrs.com/privacy_policy) for data
-handling, service providers, retention and deletion, and the
-[terms of use](https://anchrs.com/terms_of_use). Claude's privacy and retention
-terms also apply to data it receives.
-
-## Compatibility and release status
-
-Version 0.5.2 completed private installed-host workflow acceptance in Claude on
-November 15, 2026: account access, preview/save, ordinary review, bounded review,
-practice without saving and explicitly requested adaptive timing. The embedded
-preview and quiz rendered in that tested host. These checks do not establish
-public directory approval or publication.
-
-Claude mobile presentation and Claude Code authentication have not been
-accepted for this package. The connector uses a remote service, but support
-for each client surface must be verified separately.
+Claude can reach only the Anchrs account you authorize. Tool results you ask
+for are sent to Claude, and cards, edits and ratings you approve are saved in
+Anchrs. Disconnect at any time in
+[Anchrs Connections](https://anchrs.com/settings/connections); disconnecting
+does not erase what is already in your Claude conversations. See the
+[Anchrs privacy policy](https://anchrs.com/privacy_policy) and
+[terms of use](https://anchrs.com/terms_of_use). Claude's own privacy terms
+apply to the data it receives.
 
 ## Support
 
-Anchrs, Inc. operates the service. Contact [torrey@anchrs.com](mailto:torrey@anchrs.com)
-for setup, product or security questions.
+Setup help and contact details are on the
+[Anchrs MCP guide](https://anchrs.com/integrations/mcp).
 
 ## License
 
-The files distributed in this plugin package are licensed under the
-[MIT License](LICENSE), copyright 2026 Anchrs. This license covers the plugin
-package only; the hosted Anchrs service and its application source are outside
-this package. Service use remains subject to the
+The files in this plugin are licensed under the [MIT License](LICENSE). The
+license covers this package only. The Anchrs service is provided under the
 [Anchrs terms of use](https://anchrs.com/terms_of_use).

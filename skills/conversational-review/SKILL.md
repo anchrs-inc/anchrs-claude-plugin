@@ -15,6 +15,42 @@ the embedded quiz by default and keeps chat-led recall separate; do not open a
 widget and also run a conversational quiz. A scheduler change during an already
 chat-led session follows the fallback below.
 
+## Keep one account for this session
+
+- Drafts and explanations need no connection. Before account work, honor the
+  user's explicit connection or this session's verified choice. If several
+  connections remain plausible, ask once using host-provided labels before
+  private reads, including `get_account`; do not probe every account. A plugin
+  name alone does not choose among its connections. With one available
+  connection, proceed without an account-choice question.
+- Verify the chosen connection with `get_account` before the first workflow
+  read or write and after reconnecting. Retain its returned stable `id` separately
+  from its display name (`account.id` in view results). Never infer identity from
+  “Primary,” a plugin name,
+  card counts, or the account signed into the website. An unexpected identity
+  change stops dependent work until the user chooses how to proceed.
+- Keep the same host tool namespace and, when supplied, `link_id` for every
+  page, preview, save, review, completion and retry. `link_id` belongs to the
+  host's connection selector, not Anchrs tool arguments or widget payloads.
+  When a tool advertises `expected_profile_id`, pass that verified profile ID;
+  it asserts the bearer account and never selects or switches accounts. Never
+  invent either identifier or send an unadvertised argument.
+- Keep results from different accounts separate. Read several accounts or
+  combine their totals only when the user explicitly requests that scope;
+  avoid counting the same verified account twice through duplicate connections.
+  An empty result, authentication/scope failure or account mismatch is not
+  permission to try another connection. Stop dependent calls on such failures.
+- On an explicit account switch, stop using the old view except to recover an
+  uncertain save on its original connection. Discard active deck/card selections,
+  cursors, versions and approvals before a new workflow.
+  Preserve old receipts and unresolved requests with their original connection,
+  payload and retry key for recovery; never move or repeat them in the new
+  account. Resolve an uncertain save on its original connection before retrying
+  that logical operation. Verify the new account and obtain any new approval.
+- Account selection does not change the review mode: ordinary saved reviews use
+  the selected connection's embedded quiz when supported, as described below
+  or in `review-flashcards`. Do not start a parallel chat quiz.
+
 ## Review and schedule
 
 1. Select owned due cards with `list_flashcards` and `due_only: true`, plus an
@@ -52,13 +88,21 @@ chat-led session follows the fallback below.
    `next_review_at`, `rationale`, the context's `review_version` and a new
    `idempotency_key`. This single tool records the review and its schedule.
    Never call `submit_review` first or supply ease factors, repetitions, account
-   IDs or model identity fields.
+   selectors or model identity fields. The advertised `expected_profile_id`
+   assertion, if supported, follows the account policy above.
 7. Confirm only the saved date returned by a successful receipt. Retain its
    `review_id` and new `review_version`. Complete a batch with
    `complete_review_session` using only IDs from successful review receipts.
 
 ## Retries and fallback
 
+- If `_meta.review_outcome` is `review_unavailable`, that submission saved no
+  review; stop the affected submission. `review_receipt_erased` means it was
+  previously saved but later deletion removed its receipt: do not claim no save,
+  use a new key or replay the rating through either scheduler. Stop the affected
+  flow. `review_session_unavailable` means completion cannot verify its saved
+  IDs; do not resubmit ratings or claim completion. These terminal outcomes must
+  be explicit in the response; generic errors remain uncertain.
 - On a timeout or uncertain outcome, retry the exact same tool, key and payload.
   Do not change the date, create a new key, switch to `submit_review` or tell the
   learner that nothing was saved: the first request may have succeeded.

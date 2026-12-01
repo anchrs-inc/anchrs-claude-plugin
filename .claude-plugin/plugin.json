@@ -1,10 +1,10 @@
 {
   "name": "anchrs",
-  "version": "0.5.2",
+  "displayName": "Anchrs Flashcards",
+  "version": "0.5.6",
   "description": "Turn supplied notes and conversations into saved flashcards, quiz yourself with spaced repetition, and return to review what you learn.",
   "author": {
-    "name": "Torrey Payne",
-    "email": "torrey@anchrs.com",
+    "name": "Anchrs",
     "url": "https://anchrs.com"
   },
   "homepage": "https://anchrs.com/integrations/mcp",
