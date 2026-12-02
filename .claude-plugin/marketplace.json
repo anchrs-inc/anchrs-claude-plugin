@@ -9,7 +9,7 @@
     {
       "name": "anchrs",
       "source": "./",
-      "description": "Turn supplied notes and conversations into saved flashcards, quiz yourself with spaced repetition, and return to review what you learn."
+      "description": "Turn supplied notes, conversations, and Anki decks into saved flashcards, quiz yourself with spaced repetition, and return to review what you learn."
     }
   ]
 }

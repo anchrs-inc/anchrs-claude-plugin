@@ -4,7 +4,7 @@ Turn notes and conversations into flashcards, then review them with spaced
 repetition. The cards, decks and review schedule are the same ones you use on
 [Anchrs](https://anchrs.com).
 
-This plugin contains five skills and a connection to the Anchrs remote MCP
+This plugin contains six skills and a connection to the Anchrs remote MCP
 server at `https://anchrs.com/mcp`. It contains no local server, executable,
 hook, API key or credentials.
 
@@ -31,6 +31,9 @@ and older. Drafting cards or explaining a topic needs no account access.
 - **onboarding:** Check your connection, create your first cards and review one.
 - **create-flashcards:** Draft cards from material you provide, preview the exact
   cards and destination deck, and save them only after you approve.
+- **import-anki:** Inspect, preview, plan, and import Anki decks into an Anchrs
+  deck in approved 20-card batches, keeping archived review history and
+  continuing supported schedules (or starting active cards fresh on request).
 - **manage-flashcards:** Find saved cards, edit their wording, or permanently
   delete one card you select.
 - **review-flashcards:** Review due cards with the ratings you choose. Claude

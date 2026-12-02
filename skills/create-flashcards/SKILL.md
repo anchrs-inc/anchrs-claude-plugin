@@ -14,7 +14,9 @@ If a request such as “help me remember this” leaves the learning method or
 destination unclear, clarify before using account tools. A request to remember
 an assistant preference does not request flashcards. Explicit draft-only
 requests can use this guidance entirely in chat. For finding, editing or deleting
-an existing saved card, use the bundled `manage-flashcards` skill.
+an existing saved card, use the bundled `manage-flashcards` skill. For importing
+Anki deck exports (`.apkg`, `.colpkg`, or `.anki2`), use the bundled
+`import-anki` skill.
 
 ## Keep one account for this session
 
