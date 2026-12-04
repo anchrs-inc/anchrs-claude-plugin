@@ -28,7 +28,8 @@ and older. Drafting cards or explaining a topic needs no account access.
 
 ## Skills
 
-- **onboarding:** Check your connection, create your first cards and review one.
+- **onboarding:** Draft one card before connecting, choose where to save it,
+  and try that same card if you want. For typing practice, open a web exercise.
 - **create-flashcards:** Draft cards from material you provide, preview the exact
   cards and destination deck, and save them only after you approve.
 - **import-anki:** Inspect, preview, plan, and import Anki decks into an Anchrs
@@ -44,9 +45,10 @@ and older. Drafting cards or explaining a topic needs no account access.
 
 The connection also reports study progress and typing-practice statistics. Anki
 imports uploaded on the Anchrs website can be previewed and finished in Claude
-from the import page link. The first 100 imported cards per account are free;
-larger imports need an Anchrs Premium subscription. Scheduling a review does not
-create a reminder.
+from the import page link. Each account can import cards free up to a lifetime
+allowance; larger imports need an Anchrs Premium subscription. Files over
+25 MiB can be imported on-device with the Anchrs app for Mac, which keeps them
+in the app. Scheduling a review does not create a reminder.
 
 ## Try it
 

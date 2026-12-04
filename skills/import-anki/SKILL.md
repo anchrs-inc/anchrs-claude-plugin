@@ -1,6 +1,6 @@
 ---
 name: import-anki
-description: Stage, analyze, preview, plan, and save flashcards from an Anki export (.apkg, .colpkg, or .anki2) attached in chat or uploaded on Anchrs. Covers bounded 20-card batch approvals, image and audio previews, FSRS schedule continuation or explicit fresh-start scheduling, and the 100-card free import allowance. Excludes drafting cards from notes or conversation, editing saved cards, CSV/TSV conversion, and review sessions.
+description: Stage, analyze, preview, plan, and save flashcards from an Anki export (.apkg, .colpkg, or .anki2) attached in chat or uploaded on Anchrs. Covers bounded 20-card batch approvals, image and audio previews, FSRS schedule continuation or explicit fresh-start scheduling, the lifetime free import allowance, and guidance for decks over the 25 MiB file limit. Excludes drafting cards from notes or conversation, editing saved cards, CSV/TSV conversion, and review sessions.
 ---
 
 # Import Anki decks into Anchrs
@@ -59,20 +59,43 @@ card, use `manage-flashcards`. For studying imported cards once saved, use
    files, 25 MiB each, 50 MiB total) and `prepare_flashcard_import` is
    advertised, stage them with a stable `idempotency_key`. Never invent
    download URLs or file IDs, never substitute manually hosted URLs, and never
-   print signed download URLs in conversation. Preserve the returned
-   `import_id` and zero-based file `position`.
+   print signed download URLs in conversation. Keep the returned `import_id`
+   with the original account, ordered file IDs and key. If the learner's file
+   is larger than these limits (for example, a full medical deck with media),
+   skip staging and give the large-deck options in step 5.
 2. If the learner already uploaded an Anki file on the Anchrs website and
    supplies its `import_id`, inspect it directly with `get_flashcard_import`
    without re-uploading.
-3. If this host does not advertise `prepare_flashcard_import` or cannot attach
-   binary Anki files, explain that limitation accurately and direct the learner
-   to upload at `https://anchrs.com/learning/imports/new` (which also supports
-   one-approval whole-deck imports for large decks). They can finish there or
-   bring the resulting `import_id` back to chat.
-4. Staging checks file signatures only, writes zero learning records, and
-   expires uncommitted sources after 24 hours. On a timeout or retry, reuse the
-   exact `idempotency_key` and file IDs; refreshed temporary URLs reconcile to
-   the same logical import.
+3. Check the staging receipt from either tool. Start analysis only when
+   `status` is `staged` and the selected file has a `position` in `files`.
+   Use that returned position, including zero. An import ID alone or an empty
+   file list cannot identify a staged file.
+4. For `transferring`, keep the import ID and check `get_flashcard_import`
+   once after a pause. If it is still transferring, tell the learner it is
+   pending. To resume the attachment transfer on request or recover a timeout
+   or lost response, retry `prepare_flashcard_import` once with the same
+   account, ordered file IDs and `idempotency_key`. The host may refresh
+   temporary URLs for those same files. Apply the receipt check again.
+   Checking the import ID only reads status. Restarting a stalled transfer
+   requires the original prepare request. If that request is unavailable and
+   the transfer is still pending, stop polling and offer
+   to start a fresh upload. The learner can attach the file again or use the
+   web upload below. For a new attachment, use its new file ID and a new key.
+5. For `failed`, explain the returned `error_code` without exposing URLs.
+   If the attachment host is unsupported (`destination_not_allowed`), the
+   tool is unavailable, or the host cannot attach the file, offer the
+   [Anchrs web upload](https://anchrs.com/learning/imports/new). The learner
+   can finish on the web or bring the new import ID back here. An `expired`
+   import needs a fresh upload. Staging writes zero learning records and
+   uncommitted sources expire after 24 hours.
+   For `too_large` or `import_too_large`, explain the 25 MiB per-file and
+   50 MiB per-import limits, then offer two options: (1) a smaller export from
+   Anki, such as a single subdeck or the deck with "Include media" unchecked;
+   or (2) the [Anchrs app for Mac](https://apps.apple.com/us/app/anchrs/id6747633811),
+   which imports Anki files on the device with no file-size limit (iPhone and
+   iPad import files up to 50 MB). Say plainly that decks imported in the app
+   are studied in the app and do not appear in this chat or on the website.
+   Do not claim Android can import Anki files.
 
 ## Analyze, inspect, and preview (free)
 
@@ -83,7 +106,11 @@ card, use `manage-flashcards`. For studying imported cards once saved, use
    that limitation accurately instead of fabricating conversion.
 2. Poll `inspect_flashcard_import` until `status` becomes `ready` (or `failed`;
    `retry_failed: true` allows up to three total attempts). `ready` means
-   decoded for inspection and preview, not yet imported into a deck.
+   decoded for inspection and preview, not yet imported into a deck. A
+   size-limit failure (`source_too_large`, `anki_database_too_large`,
+   `anki_manifest_too_large`, or `anki_output_too_large`) is final: decks with
+   many cards or long review histories can exceed the decoder even under
+   25 MiB. Do not retry it; give the large-deck options from staging step 5.
 3. Use `inspect_flashcard_import` (`view`: `note_types`, `decks`, `cards`,
    `assets`, `warnings`, `notes`) with bounded pagination (`offset`, `limit`
    up to 20) to summarize deck/card/review/asset counts and source warnings.
@@ -105,7 +132,7 @@ card, use `manage-flashcards`. For studying imported cards once saved, use
    Source Anki deck hierarchies and tags stay preserved in the private source
    archive rather than becoming live Anchrs deck trees.
 2. Call `plan_flashcard_import` with at most **20 source cards per call**. This
-   20-card batch ceiling applies to every plan, including Anchrs Premium. Split
+   20-card batch ceiling applies to every plan and every account. Split
    larger imports into batches of 20 or fewer cards; for very large decks, let
    the user know the browser flow at `https://anchrs.com/learning/imports/new`
    can approve and save the whole deck automatically.
@@ -150,8 +177,11 @@ card, use `manage-flashcards`. For studying imported cards once saved, use
   imported cards remain tombstones (`destination_deleted`) and are not
   recreated.
 - **Allowance and Premium (`payment_required`):** Every Anchrs account includes
-  100 lifetime free imported flashcards across web and chat; staging, analysis,
-  inspection, preview, and planning stay free after that allowance is used. If
+  a lifetime allowance of free imported flashcards shared across web and chat.
+  Plan results report it in `allowance` (`free_limit`, `used`, `remaining`,
+  `premium`); quote those values instead of assuming a number. Staging,
+  analysis, inspection, preview, and planning stay free after the allowance is
+  used. If
   `commit_flashcard_import` returns `payment_required`
   (`_meta.error = "payment_required"`), report the returned `used`, `remaining`,
   and `requested_count`, confirm zero cards from that batch were saved, and

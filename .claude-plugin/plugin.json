@@ -1,7 +1,7 @@
 {
   "name": "anchrs",
   "displayName": "Anchrs Flashcards",
-  "version": "0.5.7",
+  "version": "0.5.8",
   "description": "Turn supplied notes, conversations, and Anki decks into saved flashcards, quiz yourself with spaced repetition, and return to review what you learn.",
   "author": {
     "name": "Anchrs",
