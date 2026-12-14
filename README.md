@@ -4,7 +4,7 @@ Turn notes and conversations into flashcards, then review them with spaced
 repetition. The cards, decks and review schedule are the same ones you use on
 [Anchrs](https://anchrs.com).
 
-This plugin contains six skills and a connection to the Anchrs remote MCP
+This plugin contains eight skills and a connection to the Anchrs remote MCP
 server at `https://anchrs.com/mcp`. It contains no local server, executable,
 hook, API key or credentials.
 
@@ -23,7 +23,8 @@ listed there.
 
 The first time Claude uses an Anchrs tool, it asks you to sign in on anchrs.com
 and approve the requested permissions: reading and editing your flashcards,
-recording reviews, and reading typing-practice results. Anchrs is for adults 18
+recording reviews, reading typing-practice results, and publishing decks you
+choose to Deck Hub. Anchrs is for adults 18
 and older. Drafting cards or explaining a topic needs no account access.
 
 ## Skills
@@ -42,6 +43,13 @@ and older. Drafting cards or explaining a topic needs no account access.
   buttons; chat review and practice without saving are also available.
 - **conversational-review:** When you ask for it, Claude proposes an explained
   next-review date from your recent reviews, and Anchrs validates and saves it.
+- **party-mode:** Turn an owned Anchrs.com deck into a shared study-group round
+  on classmates' phones, via authenticated web setup or an approved expiring room
+  invite with separate owner-authenticated host controls.
+- **deck-hub:** Find a deck other people shared on Deck Hub, look inside it and
+  add it to your library, or publish, update and withdraw one of your own
+  decks. Publishing shows a preview first and needs your explicit yes and your
+  confirmation of the Community Guidelines each time; withdrawal is final.
 
 The connection also reports study progress and typing-practice statistics. Anki
 imports uploaded on the Anchrs website can be previewed and finished in Claude
