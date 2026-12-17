@@ -27,7 +27,7 @@ card, use `manage-flashcards`. For studying imported cards once saved, use
   connection, proceed without an account-choice question.
 - Verify the chosen connection with `get_account` before the first workflow
   read or write and after reconnecting. Retain its returned stable `id` separately
-  from its display name (`account.id` in view results). Never infer identity from
+  from its display name (the `id` under `account` in view results). Never infer identity from
   “Primary,” a plugin name,
   card counts, or the account signed into the website. An unexpected identity
   change stops dependent work until the user chooses how to proceed.
@@ -58,8 +58,8 @@ card, use `manage-flashcards`. For studying imported cards once saved, use
 1. When the learner attaches `.apkg`, `.colpkg`, or `.anki2` files (up to five
    files, 25 MiB each, 50 MiB total) and `prepare_flashcard_import` is
    advertised, stage them with a stable `idempotency_key`. Never invent
-   download URLs or file IDs, never substitute manually hosted URLs, and never
-   print signed download URLs in conversation. Keep the returned `import_id`
+   file links or file IDs, never substitute manually hosted links, and never
+   print signed file links in conversation. Keep the returned `import_id`
    with the original account, ordered file IDs and key. If the learner's file
    is larger than these limits (for example, a full medical deck with media),
    skip staging and give the large-deck options in step 5.
@@ -134,8 +134,8 @@ card, use `manage-flashcards`. For studying imported cards once saved, use
 2. Call `plan_flashcard_import` with at most **20 source cards per call**. This
    20-card batch ceiling applies to every plan and every account. Split
    larger imports into batches of 20 or fewer cards; for very large decks, let
-   the user know the browser flow at `https://anchrs.com/learning/imports/new`
-   can approve and save the whole deck automatically.
+   the user know the Anchrs web upload linked above can approve and save the
+   whole deck automatically.
 3. Preserve source scheduling by default (`start_fresh` omitted or `false`):
    Anchrs starts active new cards due at import (`initialize_new_card`),
    preserves supported source due dates (`preserve_source_due_date`), and for
@@ -183,9 +183,9 @@ card, use `manage-flashcards`. For studying imported cards once saved, use
   analysis, inspection, preview, and planning stay free after the allowance is
   used. If
   `commit_flashcard_import` returns `payment_required`
-  (`_meta.error = "payment_required"`), report the returned `used`, `remaining`,
+  (`error` under `_meta` is `payment_required`), report the returned `used`, `remaining`,
   and `requested_count`, confirm zero cards from that batch were saved, and
-  offer the returned `upgrade_url` (`https://anchrs.com/learning/imports/upgrade`)
+  offer the returned `upgrade_url`
   for Anchrs Premium or an explicitly approved smaller selection within
   `remaining`. This is a billing limit, not an auth error—never suggest
   reconnecting, deleting cards to reset the counter, or bypassing the import

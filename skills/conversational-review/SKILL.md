@@ -10,7 +10,7 @@ timing in the current session. Conversational phrasing alone does not opt in.
 That explicit timing request authorizes the workflow;
 do not repeatedly ask them to opt in for each card. Honor host tool permissions
 and any limits the user gives. For an ordinary review request, follow the
-bundled [review-flashcards skill](../review-flashcards/SKILL.md) instead. It uses
+bundled `review-flashcards` skill instead. It uses
 the embedded quiz by default and keeps chat-led recall separate; do not open a
 widget and also run a conversational quiz. A scheduler change during an already
 chat-led session follows the fallback below.
@@ -25,7 +25,7 @@ chat-led session follows the fallback below.
   connection, proceed without an account-choice question.
 - Verify the chosen connection with `get_account` before the first workflow
   read or write and after reconnecting. Retain its returned stable `id` separately
-  from its display name (`account.id` in view results). Never infer identity from
+  from its display name (the `id` under `account` in view results). Never infer identity from
   “Primary,” a plugin name,
   card counts, or the account signed into the website. An unexpected identity
   change stops dependent work until the user chooses how to proceed.
@@ -96,7 +96,7 @@ chat-led session follows the fallback below.
 
 ## Retries and fallback
 
-- If `_meta.review_outcome` is `review_unavailable`, that submission saved no
+- If `review_outcome` under `_meta` is `review_unavailable`, that submission saved no
   review; stop the affected submission. `review_receipt_erased` means it was
   previously saved but later deletion removed its receipt: do not claim no save,
   use a new key or replay the rating through either scheduler. Stop the affected

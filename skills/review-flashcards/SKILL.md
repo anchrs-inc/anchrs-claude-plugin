@@ -27,7 +27,7 @@ batch is `mixed`; an ordinary review resumes backend scheduling.
   connection, proceed without an account-choice question.
 - Verify the chosen connection with `get_account` before the first workflow
   read or write and after reconnecting. Retain its returned stable `id` separately
-  from its display name (`account.id` in view results). Never infer identity from
+  from its display name (the `id` under `account` in view results). Never infer identity from
   “Primary,” a plugin name,
   card counts, or the account signed into the website. An unexpected identity
   change stops dependent work until the user chooses how to proceed.
@@ -64,11 +64,11 @@ batch is `mixed`; an ordinary review resumes backend scheduling.
   as above, then call `get_review_status` with the optional owned `deck_id` and
   advertised `expected_profile_id`. This read does not start a quiz or save a
   review. Resolve named decks with `list_decks` when needed.
-- Report `review_status.total_due` with its scope: the returned `deck_name`, or
+- Report `total_due` from `review_status` with its scope: the returned `deck_name`, or
   **all decks** when `deck_id` is null (including cards without a deck). It is a
   snapshot at `as_of`, not a continuously live count. Do not infer the total from
   a returned batch's length, `has_more`, saved-review count, or total card count.
-  If the status tool is unavailable, `get_study_progress.cards_due` provides a
+  If the status tool is unavailable, `cards_due` from `get_study_progress` provides a
   scoped snapshot; do not open a quiz solely to answer a count question.
 - Explain the distinction when a batch is smaller than the queue: for example,
   “47 cards are due now across all decks; this batch loads 20.” Use only returned
@@ -128,7 +128,7 @@ batch is `mixed`; an ordinary review resumes backend scheduling.
   three rows, adjustable from two to five. Recall every row, choose **Reveal
   answers**, select each row's rating, then submit them together. A final table
   may contain one card. Each rating is chosen separately; never fill in ratings
-  for the learner. The table size does not change `get_due_cards.limit`, extend
+  for the learner. The table size does not change the `limit` of `get_due_cards`, extend
   a requested session, or change `auto_continue`.
 - The view calls `submit_review` for a single card or `submit_review_batch`
   for a table, completes its own loaded batch, and refreshes the
@@ -219,7 +219,7 @@ batch is `mixed`; an ordinary review resumes backend scheduling.
   rejected, read the current card with `get_flashcard(id: card_id)` (this read
   takes `id`, not `card_id`) and ask the learner to continue with the changed
   card/state before submitting a fresh review.
-- Distinguish explicit terminal review outcomes in `_meta.review_outcome` from
+- Distinguish explicit terminal review outcomes in `review_outcome` under `_meta` from
   generic uncertain errors. `review_unavailable` means that submission saved
   no reviews because its card is unavailable; preserve any earlier confirmed
   receipts and stop that affected submission. `review_receipt_erased` means the
