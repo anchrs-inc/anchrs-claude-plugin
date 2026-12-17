@@ -5,19 +5,14 @@ repetition. The cards, decks and review schedule are the same ones you use on
 [Anchrs](https://anchrs.com).
 
 This plugin contains eight skills and a connection to the Anchrs remote MCP
-server at `https://anchrs.com/mcp`. It contains no local server, executable,
-hook, API key or credentials.
+server at `https://anchrs.com/mcp`. Nothing in it runs on your
+computer, and it holds no keys or passwords.
 
-## Install
+## Add it to Claude
 
-In Claude Code:
-
-```
-/plugin install anchrs --marketplace anchrs-inc/anchrs-claude-plugin
-```
-
-In the Claude apps, add Anchrs from the plugin or connector directory once it is
-listed there.
+Add Anchrs from the plugin directory in Claude Code or the Claude apps once it
+is listed there. This package is published from the GitHub repository
+anchrs-inc/anchrs-claude-plugin.
 
 ## Connect your Anchrs account
 
@@ -43,7 +38,7 @@ and older. Drafting cards or explaining a topic needs no account access.
   buttons; chat review and practice without saving are also available.
 - **conversational-review:** When you ask for it, Claude proposes an explained
   next-review date from your recent reviews, and Anchrs validates and saves it.
-- **party-mode:** Turn an owned Anchrs.com deck into a shared study-group round
+- **party-mode:** Turn a deck you own on Anchrs into a shared study-group round
   on classmates' phones, via authenticated web setup or an approved expiring room
   invite with separate owner-authenticated host controls.
 - **deck-hub:** Find a deck other people shared on Deck Hub, look inside it and

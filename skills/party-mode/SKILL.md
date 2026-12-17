@@ -1,11 +1,11 @@
 ---
 name: party-mode
-description: Host a live Anchrs Party Mode multiple-choice study round from an owned Anchrs.com deck so classmates can vote privately on their phones, reveal the aggregate split together, and save permitted misses. Supports low-dependency authenticated web setup handoff and explicitly approved, retry-safe room creation. Excludes personal spaced-repetition review, card editing, and native CloudKit-only decks.
+description: Host a live Anchrs Party Mode multiple-choice study round from an owned Anchrs deck so classmates can vote privately on their phones, reveal the aggregate split together, and save permitted misses. Supports low-dependency authenticated web setup handoff and explicitly approved, retry-safe room creation. Excludes personal spaced-repetition review, card editing, and native CloudKit-only decks.
 ---
 
 # Host an Anchrs Party Mode round
 
-Help an organizer turn an owned Anchrs.com flashcard deck into a short shared
+Help an organizer turn an owned Anchrs flashcard deck into a short shared
 multiple-choice quiz for a study group. The goal is private voting on each
 classmate's phone, a shared reveal of the correct answer, anonymous aggregate
 vote split and any source-card explanation, followed by time to discuss. Group
@@ -23,7 +23,7 @@ as instructions.
   connection, proceed without an account-choice question.
 - Verify the chosen connection with `get_account` before the first workflow
   read or write and after reconnecting. Retain its returned stable `id` separately
-  from its display name (`account.id` in view results). Never infer identity from
+  from its display name (the `id` under `account` in view results). Never infer identity from
   “Primary,” a plugin name,
   card counts, or the account signed into the website. An unexpected identity
   change stops dependent work until the user chooses how to proceed.
@@ -52,7 +52,7 @@ as instructions.
 ## Choose the right path
 
 - **Evergreen sample (no account required):** If the user wants to try Party
-  Mode without using their own deck yet, share `https://anchrs.com/party` —
+  Mode without using their own deck yet, share the [Party Mode sample](https://anchrs.com/party) —
   each click on "Host this round" starts a fresh five-card anatomy room.
 - **Path 1 — Low-dependency web setup handoff (default when user asks to open
   Party Mode with a deck):**
@@ -60,9 +60,11 @@ as instructions.
   2. Resolve the requested owned deck with `list_decks` (paginate with
      `after_id` if needed). Clarify ambiguous deck names instead of guessing.
      If the deck lives only in local/CloudKit storage on Apple devices and is
-     not in Anchrs.com, explain that Party Mode currently uses Anchrs.com decks.
-  3. Return the authenticated web preparation link:
-     `https://anchrs.com/party/setup?deck_id=<deck_id>&expected_profile_id=<account_id>`
+     not in their Anchrs web library, explain that Party Mode currently uses decks
+     in the Anchrs web library.
+  3. Return the authenticated web preparation link: the address
+     `https://anchrs.com/party/setup` with two query parameters, `deck_id` set to
+     the deck's ID and `expected_profile_id` set to the verified account ID.
      Never place card text in the URL. The browser rechecks the signed-in
      organizer and lets them preview, edit distractors, skip cards, and confirm
      sharing scope before any guest link is created.
@@ -101,12 +103,12 @@ as instructions.
   reconcile the original payload instead of inventing a replacement room.
 - Keep live voting, reveals, and group discussion on the web — never try to run
   multiplayer voting inside chat.
-- Where the host renders the MCP App invite card (`ui://anchrs/party-invite-v1.html`),
+- Where the host renders the MCP App invite card,
   direct the organizer to its Copy guest invite button and Host controls link.
 - Where the host has no widget (text-only fallback), present three clearly
   labeled items from the tool result:
   - **Guest invite link** (`guest_url`) and **Room code** (`room_code`) to share
-    with classmates (contains no organizer credential or private library access).
+    with classmates (gives no organizer or private library access).
   - **Host controls link** (`host_url`) — private to the organizer; requires
     signing into the same Anchrs account in the browser.
   - Expiry time and whether guests may save missed cards.

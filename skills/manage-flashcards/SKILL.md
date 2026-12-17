@@ -20,7 +20,7 @@ For new cards use `create-flashcards`; for recall practice use `review-flashcard
   connection, proceed without an account-choice question.
 - Verify the chosen connection with `get_account` before the first workflow
   read or write and after reconnecting. Retain its returned stable `id` separately
-  from its display name (`account.id` in view results). Never infer identity from
+  from its display name (the `id` under `account` in view results). Never infer identity from
   “Primary,” a plugin name,
   card counts, or the account signed into the website. An unexpected identity
   change stops dependent work until the user chooses how to proceed.

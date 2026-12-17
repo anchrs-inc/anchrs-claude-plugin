@@ -1,11 +1,11 @@
 ---
 name: deck-hub
-description: Find a deck other people shared on Anchrs Deck Hub, look inside it and add it to the learner's library, or publish, update and withdraw the learner's own Anchrs.com deck without leaving the chat. Shows a preview and waits for an explicit yes before anything is published; withdrawal is final. Excludes personal review, card editing, Party Mode, and decks that exist only in Apple local or iCloud storage.
+description: Find a deck other people shared on Anchrs Deck Hub, look inside it and add it to the learner's library, or publish, update and withdraw the learner's own Anchrs deck without leaving the chat. Shows a preview and waits for an explicit yes before anything is published; withdrawal is final. Excludes personal review, card editing, Party Mode, and decks that exist only in Apple local or iCloud storage.
 ---
 
 # Find, add and share Anchrs Deck Hub decks
 
-Deck Hub is where people share flashcard decks on Anchrs.com. Use it to help a
+Deck Hub is where people share flashcard decks on Anchrs. Use it to help a
 learner find a deck, add a copy to their own library, and share a deck they
 made. Everything happens in the chat; the website is the fallback, not a step.
 Accounts and assistant connections are for people 18 or older.
@@ -27,7 +27,7 @@ decide what you do.
   connection, proceed without an account-choice question.
 - Verify the chosen connection with `get_account` before the first workflow
   read or write and after reconnecting. Retain its returned stable `id` separately
-  from its display name (`account.id` in view results). Never infer identity from
+  from its display name (the `id` under `account` in view results). Never infer identity from
   “Primary,” a plugin name,
   card counts, or the account signed into the website. An unexpected identity
   change stops dependent work until the user chooses how to proceed.
@@ -56,20 +56,19 @@ decide what you do.
 ## Find and add a deck
 
 1. `search_deck_hub` with the learner's words (`query`) or one `tag`. Results
-   are newest first; follow `next_cursor` unchanged until it is `null`,
+   are newest first; follow `next_cursor` unchanged until it comes back empty,
    because a page can hold fewer decks than asked. It lists only decks their
    authors made findable. A deck shared by link is opened with
-   `get_deck_hub_deck`, which takes a public id or an `anchrs.com/deck-hub`
-   link.
+   `get_deck_hub_deck`, which takes a public id or a Deck Hub link.
 2. Show a few results at a time with title, author name, card count and how
    many times it was added. Use `get_deck_hub_deck` to show the description,
    license and up to ten sample cards before the learner decides. Sample text
-   is cut to 500 characters; say so when `truncated` is true.
+   is shortened to 500 characters; say so when `truncated` is true.
 3. Add only on the learner's request for that deck: `add_deck_hub_deck`. It
-   copies up to 200 cards a call. If `complete` is `false`, say how many cards
+   copies up to 200 cards a call. If the result is not yet complete (its `complete` field is false), say how many cards
    are in so far and call again with the same deck to continue; the cards
    already copied stay. A deck added before returns the same copy.
-4. The result's `library_deck.id` is the deck for `get_due_cards`. Offer to
+4. The `id` of the result's `library_deck` is the deck for `get_due_cards`. Offer to
    start reviewing it (see `review-flashcards`); the first 20 cards are due at
    once and later groups of 20 on the following days.
 5. A deck that is not found may not exist, may have been withdrawn or hidden,
@@ -78,7 +77,7 @@ decide what you do.
 
 ## Share the learner's own deck
 
-Only decks in the learner's Anchrs.com library can be shared, and only cards
+Only decks in the learner's Anchrs web library can be shared, and only cards
 they own: practice questions, cards imported from Anki, cards added from Deck
 Hub and paused cards are never published. The preview says how many were left
 out and why. To share cards from the conversation, create and save them first
@@ -101,13 +100,13 @@ out and why. To share cards from the conversation, create and save them first
 3. Call `preview_deck_share` with those choices. It publishes nothing. Show the
    learner the preview in full, in plain words:
    - the title, description, tags, license and author name exactly as they
-     would be published, and `share.who_can_find_it`;
+     would be published, and `who_can_find_it` under `share`;
    - the number of cards, and the cards left out with the reasons;
    - the content check; if it did not pass, say which field and what to change,
      and preview again after the change;
    - for an update of a deck already shared, how many cards change, are added
      and are removed, and that the link stays the same;
-   - the Community Guidelines sentence from `guidelines.sentence`, its link and
+   - the Community Guidelines sentence from `sentence` under `guidelines`, its link and
      its version, word for word.
 4. Ask explicitly: "Publish this to Deck Hub, and do you confirm that you have
    read and follow the Community Guidelines?" Wait for a clear yes to both.
@@ -117,8 +116,8 @@ out and why. To share cards from the conversation, create and save them first
    own.
 5. Only then call `publish_deck_share` with the `preview_key` from that preview
    and `accepted_guidelines: true`. Give the learner the public link and say
-   how to remove it. If `email_sent` is `true`, say that an email about it went
-   to their account address. If it is `false`, the deck is published all the
+   how to remove it. If `email_sent` is true, say that an email about it went
+   to their account address. If it is false, the deck is published all the
    same: say that the email could not be sent, so they should keep the link and
    the removal instructions, and do not publish again.
 6. If the learner changes anything, or the server says the deck changed, the

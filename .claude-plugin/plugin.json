@@ -1,7 +1,7 @@
 {
   "name": "anchrs",
   "displayName": "Anchrs Flashcards",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "description": "Turn supplied notes, conversations, and Anki decks into saved flashcards, quiz yourself with spaced repetition, and return to review what you learn.",
   "author": {
     "name": "Anchrs",
@@ -20,6 +20,6 @@
     "learning"
   ],
   "license": "MIT",
-  "icon": "./assets/anchrs-logo.png",
+  "icon": "./.claude-plugin/icon.png",
   "privacyPolicyUrl": "https://anchrs.com/privacy_policy"
 }
