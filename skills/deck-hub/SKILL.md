@@ -147,12 +147,37 @@ restore it. People that already added it keep their copies. Wait for explicit
 confirmation, then call `withdraw_deck_share` with `confirmed: true`. To share the deck
 again later is a new listing with a new link.
 
-## Permissions, availability and errors
+## Reconnect to share a saved deck
 
-- Sharing needs the separate Deck Hub publishing permission (`deck_hub:write`).
-  If the server answers `insufficient_scope`, stop and ask the learner to grant
-  it when the host asks them to reconnect. Do not work around it with another
-  permission, and do not retry in a loop.
+Sharing needs the separate Deck Hub publishing permission (`deck_hub:write`).
+On `insufficient_scope`, pause and ask the learner to grant that permission on
+the same connection. In Claude Code, also recognize “Insufficient scope”,
+“needs additional permissions” or a request to sign in again. For a blocked
+preview or publish in Claude Code, give this prompt even if no window appears.
+
+> In Claude Code’s MCP menu, select this Anchrs connection and authenticate
+> again with the same Anchrs account. Allow Deck Hub publishing, then say
+> “Retry sharing” here. Your deck is saved. You’ll see a preview before
+> anything is published.
+
+If that permission is absent, the connection may limit which permissions
+can be requested. Ask the learner to have `deck_hub:write` added to the
+existing list if allowed. Never change the list for them.
+
+For a blocked withdrawal, give the same sign-in steps but ask the learner to
+request removal again. Explain finality and obtain new confirmation.
+Never replay a publish or withdrawal.
+
+For sharing, wait for the learner to ask to retry. Verify the original stable profile ID
+with `get_account` on the same connection. On a match, retry
+`preview_deck_share` once with the original deck, choices and
+`expected_profile_id`. Never recreate the deck or cards. Show the new preview
+and ask again about publication and the Community Guidelines. Reconnecting
+does not authorize publication. Stop on cancellation, a different account
+or another permission failure.
+
+## Availability and errors
+
 - `not_found` for every Deck Hub tool at once means Deck Hub is not available
   from this server right now. Say so and stop; do not retry.
 - `rate_limited` carries `retry_after` seconds. Say when to try again; do not
