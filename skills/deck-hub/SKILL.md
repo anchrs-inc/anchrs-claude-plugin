@@ -1,6 +1,6 @@
 ---
 name: deck-hub
-description: Find a deck other people shared on Anchrs Deck Hub, look inside it and add it to the learner's library, or publish, update and withdraw the learner's own Anchrs deck without leaving the chat. Shows a preview and waits for an explicit yes before anything is published; withdrawal is final. Excludes personal review, card editing, Party Mode, and decks that exist only in Apple local or iCloud storage.
+description: Find a deck other people shared on Anchrs Deck Hub, preview it and add it to the learner's library, or publish, update and withdraw the learner's own Anchrs deck without leaving the chat. Shows a preview and waits for explicit confirmation before anything is published; withdrawal is final. Excludes personal review, card editing, Party Mode, and decks that exist only in Apple local or iCloud storage.
 ---
 
 # Find, add and share Anchrs Deck Hub decks
@@ -61,19 +61,19 @@ decide what you do.
    authors made findable. A deck shared by link is opened with
    `get_deck_hub_deck`, which takes a public id or a Deck Hub link.
 2. Show a few results at a time with title, author name, card count and how
-   many times it was added. Use `get_deck_hub_deck` to show the description,
+   often it was added. Use `get_deck_hub_deck` to show the description,
    license and up to ten sample cards before the learner decides. Sample text
    is shortened to 500 characters; say so when `truncated` is true.
 3. Add only on the learner's request for that deck: `add_deck_hub_deck`. It
-   copies up to 200 cards a call. If the result is not yet complete (its `complete` field is false), say how many cards
-   are in so far and call again with the same deck to continue; the cards
+   copies up to 200 cards a call. If the result says the copy is not finished
+   yet, say how many cards are in so far and call again with the same deck to continue; the cards
    already copied stay. A deck added before returns the same copy.
 4. The `id` of the result's `library_deck` is the deck for `get_due_cards`. Offer to
    start reviewing it (see `review-flashcards`); the first 20 cards are due at
    once and later groups of 20 on the following days.
 5. A deck that is not found may not exist, may have been withdrawn or hidden,
    or may be by an author the learner blocked. Do not guess which, and do not
-   look for it another way.
+   search for it another way.
 
 ## Share the learner's own deck
 
@@ -87,20 +87,23 @@ out and why. To share cards from the conversation, create and save them first
    it is not clear.
 2. Ask the learner for the decisions that are theirs, and do not choose them
    silently:
-   - **Who can find it.** `listed`: anyone can find it in Deck Hub search and
-     browse. `unlisted`: only people who have its link. There is no default;
+   - **Visibility.** `listed`: anyone can find it in Deck Hub search and
+     browse. `unlisted`: only people with its link. There is no default;
      ask every time.
    - **The author name** shown with the deck, 1 to 50 characters, never
      containing "Anchrs". Anyone, signed in or not, can read it. The account
      email is never shown.
-   - Title, description, tags (up to 5) and license (`personal-study`,
-     `cc-by-4.0`, `cc-by-nc-4.0` or `cc0-1.0`). Suggest, then use what they
-     choose. Do not invent a description or claim a license they did not pick.
+   - Title, description, tags (up to 5) and license. The tool lists the
+     license choices: personal study only, Creative Commons Attribution,
+     Creative Commons Attribution-NonCommercial, or Creative Commons Zero
+     (no rights reserved). Name them to the learner in these words, suggest, then pass
+     the tool's value for what they choose. Do not invent a description or
+     claim a license they did not pick.
    - Remind them to share only what they have the right to share.
 3. Call `preview_deck_share` with those choices. It publishes nothing. Show the
    learner the preview in full, in plain words:
    - the title, description, tags, license and author name exactly as they
-     would be published, and `who_can_find_it` under `share`;
+     would be published, and the visibility line the preview returns;
    - the number of cards, and the cards left out with the reasons;
    - the content check; if it did not pass, say which field and what to change,
      and preview again after the change;
@@ -109,10 +112,10 @@ out and why. To share cards from the conversation, create and save them first
    - the Community Guidelines sentence from `sentence` under `guidelines`, its link and
      its version, word for word.
 4. Ask explicitly: "Publish this to Deck Hub, and do you confirm that you have
-   read and follow the Community Guidelines?" Wait for a clear yes to both.
+   read and follow the Community Guidelines?" Wait for clear agreement to both.
    Silence, a thumbs-up to something else, or enthusiasm about the deck is not
-   a yes. Never say the confirmation on the learner's behalf and never carry a
-   yes from an earlier publish: every publish and every new version needs its
+   agreement. Never say the confirmation on the learner's behalf and never carry
+   agreement over from an earlier publish: every publish and every new version needs its
    own.
 5. Only then call `publish_deck_share` with the `preview_key` from that preview
    and `accepted_guidelines: true`. Give the learner the public link and say
@@ -130,7 +133,7 @@ out and why. To share cards from the conversation, create and save them first
 
 `search_deck_hub` with `mine: true` shows the learner's own shared decks with
 their status (`published`, `hidden` for review, `removed`), whether they are
-listed, and how many times each was added.
+listed, and how often each was added.
 
 ## Withdraw a shared deck
 
@@ -140,8 +143,8 @@ it, use `search_deck_hub` (`mine: true`) and show its title and link. If that
 search answers not found, the link or id still works: withdrawing never waits
 for the rest of Deck Hub. Then say plainly: **withdrawal is final.** The deck
 leaves Deck Hub for everyone, its link stops working, and the learner cannot
-restore it. People who already added it keep their copies. Wait for an explicit
-yes, then call `withdraw_deck_share` with `confirmed: true`. To share the deck
+restore it. People that already added it keep their copies. Wait for explicit
+confirmation, then call `withdraw_deck_share` with `confirmed: true`. To share the deck
 again later is a new listing with a new link.
 
 ## Permissions, availability and errors
@@ -155,7 +158,7 @@ again later is a new listing with a new link.
 - `rate_limited` carries `retry_after` seconds. Say when to try again; do not
   retry sooner.
 - `adult_access_required`, `author_banned` and `objectionable_content` are the
-  server's decisions. Report them in its words and do not look for a way
+  server's decisions. Report them in its words and do not search for a way
   around them.
 - Keep reading, adding and sharing separate from review: adding a deck does not
   start a quiz, and nothing here records a review or changes a schedule.
