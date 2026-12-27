@@ -1,29 +1,51 @@
 # Anchrs Flashcards for Claude
 
-Turn notes and conversations into flashcards, then review them with spaced
-repetition. The cards, decks and review schedule are the same ones you use on
-[Anchrs](https://anchrs.com).
+Tell Claude what you are studying and answer practice questions right away.
+Then keep the ones you missed as flashcards that come back for review on a
+spaced schedule.
 
-This plugin contains eight skills and a connection to the Anchrs remote MCP
-server at `https://anchrs.com/mcp`. Nothing in it runs on your
-computer, and it holds no keys or passwords.
+## Start with one of these
 
-## Add it to Claude
+- "I have a biology exam on Friday. Quiz me on cell respiration."
+- "Quiz me on these lecture notes, one question at a time."
+- "Help me memorize these 20 Spanish words."
+- "Make flashcards from this study guide. Show me before saving."
+- "Import this Anki deck and show me the first cards."
+- "Quiz me on my due Anchrs cards."
 
-Add Anchrs from the plugin directory in Claude Code or the Claude apps once it
-is listed there. This package is published from the GitHub repository
+If Claude does not use the plugin in a chat, turn on **Code execution and file
+creation** under **Settings**, then **Capabilities**. Some versions of Claude
+call it **Create and edit files**. A plugin's skills need it in chat.
+
+## Keep your cards: connect a free account
+
+Practice questions and draft cards need no account. Adding the plugin does not
+connect one either, so the first time you want to keep your cards:
+
+1. Open **Customize**, then **Plugins**, then this plugin, then its
+   **Connectors** tab.
+2. Choose **Add** if it is there, then **Connect**.
+3. Sign in to Anchrs, or create a free account with Google or an email address,
+   and approve the permissions.
+4. Go back to your chat and say "done".
+
+Anchrs is for people 18 and older. On a Team or Enterprise plan, an Owner may
+have to add the connector first. Your cards, decks and review schedule are the
+same ones you use on [Anchrs](https://anchrs.com), in ChatGPT and in the Anchrs
+app for iPhone, iPad and Mac when you sign in with the same account.
+
+The permissions are reading and editing your flashcards, recording reviews,
+reading typing-practice results, and publishing decks you choose to Deck Hub.
+This plugin contains nine skills and a connection to the Anchrs remote MCP
+server at `https://anchrs.com/mcp`. Nothing in it runs on your computer, and it
+holds no keys or passwords. It is published from the GitHub repository
 anchrs-inc/anchrs-claude-plugin.
-
-## Connect your Anchrs account
-
-The first time Claude uses an Anchrs tool, it asks you to sign in on anchrs.com
-and approve the requested permissions: reading and editing your flashcards,
-recording reviews, reading typing-practice results, and publishing decks you
-choose to Deck Hub. Anchrs is for adults 18
-and older. Drafting cards or explaining a topic needs no account access.
 
 ## Skills
 
+- **exam-prep-quiz:** Study for an exam, or anything you are learning. Claude
+  asks practice questions one at a time from your notes or a topic, then offers
+  to keep what you missed as flashcards.
 - **onboarding:** Draft one card before connecting, choose where to save it,
   and try that same card if you want. For typing practice, open a web exercise.
 - **create-flashcards:** Draft cards from material you provide, preview the exact
@@ -52,14 +74,6 @@ from the import page link. Each account can import cards free up to a lifetime
 allowance; larger imports need an Anchrs Premium subscription. Files over
 25 MiB can be imported on-device with the Anchrs app for Mac, which keeps them
 in the app. Scheduling a review does not create a reminder.
-
-## Try it
-
-- "Make five flashcards about recursion for my Algorithms deck. Show me before
-  saving."
-- "Quiz me on my due Anchrs cards."
-- "Quiz me on my saved cards without saving ratings or changing schedules."
-- "Show my Anchrs study progress for the last 30 days."
 
 ## Privacy
 

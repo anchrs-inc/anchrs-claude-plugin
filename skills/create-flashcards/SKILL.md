@@ -18,6 +18,31 @@ an existing saved card, use the bundled `manage-flashcards` skill. For importing
 Anki deck exports (`.apkg`, `.colpkg`, or `.anki2`), use the bundled
 `import-anki` skill.
 
+## When Anchrs is not connected yet
+
+Adding this plugin does not connect an Anchrs account. When no Anchrs tools are
+available, or one asks for sign-in:
+
+1. Do what you can here in the chat first, such as drafting the cards. Saved
+   cards and their due dates cannot be read until the account is connected.
+2. When the learner wants something saved or read, give these steps as a short
+   numbered list. If a button to connect Anchrs appears in the chat, point to it
+   instead.
+   - Open **Customize**, then **Plugins**, then **Anchrs Flashcards**, then its
+     **Connectors** tab.
+   - Choose **Add** if it is there, then **Connect**. Sign in, or create a free
+     Anchrs account with Google or an email address. Accounts are for people 18
+     or older.
+   - Come back to this chat and say **done**.
+3. When they are back, check the account with `get_account`, then finish what
+   they asked for. Cards they already approved here need no second look and are
+   never pasted again.
+4. If it still is not connected, help with the one step they are stuck on. Only
+   when they find no way to add it, say that on a Team or Enterprise plan an
+   Owner adds the connector first.
+5. If they do not want an account, keep helping in the chat and do not ask
+   again. Never say that a card in the chat is saved.
+
 ## Keep one account for this session
 
 - Drafts and explanations need no connection. Before account work, honor the
@@ -117,3 +142,7 @@ Anki deck exports (`.apkg`, `.colpkg`, or `.anki2`), use the bundled
   For partial completion, distinguish saved batches from pending or unconfirmed
   ones. Missing permissions or tools should be reported without trying another
   account or an alternate write path.
+- When `get_daily_quiz` is among your tools and the cards were saved in chat,
+  you may offer once to quiz the learner here tomorrow. On a yes, follow
+  **Daily quiz** in `review-flashcards`. The preview's own view makes this offer
+  after its Save button, so do not repeat it.

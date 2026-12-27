@@ -53,11 +53,45 @@ card, use `manage-flashcards`. For studying imported cards once saved, use
   the selected connection's embedded quiz when supported, as described below
   or in `review-flashcards`. Do not start a parallel chat quiz.
 
+## Check which steps are available
+
+Check the tools on the chosen connection before transferring a file, creating
+a deck or asking for save approval. Never switch connections to find a missing
+tool. Recover an uncertain save first, only on the original connection with
+the original request and key. If recovery is unavailable, report the unresolved
+outcome and stop before another save or web handoff.
+
+- If `commit_flashcard_import` is unavailable or the host lacks a required
+  preview or planning step, explain the limitation before staging anything
+  for a save. Continue in chat only for supported inspection or preview
+  requests. Do not create a destination deck, request save approval or
+  recreate imported cards with `create_flashcards`.
+- If `prepare_flashcard_import` is unavailable, use an existing import ID
+  when supplied. Otherwise consider a web upload under the rules below.
+
+A host can omit a tool even when the website works. Apply these rules to
+every web handoff, including failed transfers and large decks.
+
+- If planning or committing returns `import_unavailable`, saving is
+  disabled across Anchrs. Stop the save and do not offer the website.
+  Explain which preview steps remain available.
+- If only the web importer is unavailable, skip the web handoff. When
+  the chat tools support the requested import, continue in chat with
+  up to 20 cards per plan and explicit approval for each batch.
+- If availability is unknown, suggest checking for **Import from Anki** in
+  the same account's Library on the Anchrs website. Only offer the web upload
+  there when it is available.
+- When a tool result holds a link to the import, give that link unchanged. The
+  web importer handles only the first file and requires its own preview and
+  approval. It cannot carry over custom field mappings or chat approval.
+
 ## Stage or resume the Anki source
 
 1. When the learner attaches `.apkg`, `.colpkg`, or `.anki2` files (up to five
    files, 25 MiB each, 50 MiB total) and `prepare_flashcard_import` is
-   advertised, stage them with a stable `idempotency_key`. Never invent
+   advertised, stage only the files the learner asked to import. Explain that
+   Anchrs stores them privately and uncommitted uploads expire after 24 hours.
+   Use a stable `idempotency_key`. Never invent
    file links or file IDs, never substitute manually hosted links, and never
    print signed file links in conversation. Keep the returned `import_id`
    with the original account, ordered file IDs and key. If the learner's file
@@ -79,19 +113,19 @@ card, use `manage-flashcards`. For studying imported cards once saved, use
    Checking the import ID only reads status. Restarting a stalled transfer
    requires the original prepare request. If that request is unavailable and
    the transfer is still pending, stop polling and offer
-   to start a fresh upload. The learner can attach the file again or use the
-   web upload below. For a new attachment, use its new file ID and a new key.
+   to start a fresh upload using an available route. For a new attachment,
+   use its new file ID and a new key.
 5. For `failed`, explain the returned `error_code` without exposing URLs.
    If the attachment host is unsupported (`destination_not_allowed`), the
-   tool is unavailable, or the host cannot attach the file, offer the
-   [Anchrs web upload](https://anchrs.com/learning/imports/new). The learner
-   can finish on the web or bring the new import ID back here. An `expired`
+   tool is unavailable, or the host cannot attach the file, apply the web
+   handoff rules above. After a web upload, the learner can finish there
+   or bring the new import ID back for supported steps. An `expired`
    import needs a fresh upload. Staging writes zero learning records and
    uncommitted sources expire after 24 hours.
    For `too_large` or `import_too_large`, explain the 25 MiB per-file and
    50 MiB per-import limits, then offer two options: (1) a smaller export from
    Anki, such as a single subdeck or the deck with "Include media" unchecked;
-   or (2) the [Anchrs app for Mac](https://apps.apple.com/us/app/anchrs/id6747633811),
+   or (2) the Anchrs app for Mac, from the Mac App Store,
    which imports Anki files on the device with no file-size limit (iPhone and
    iPad import files up to 50 MB). Say plainly that decks imported in the app
    are studied in the app and do not appear in this chat or on the website.
@@ -133,9 +167,9 @@ card, use `manage-flashcards`. For studying imported cards once saved, use
    archive rather than becoming live Anchrs deck trees.
 2. Call `plan_flashcard_import` with at most **20 source cards per call**. This
    20-card batch ceiling applies to every plan and every account. Split
-   larger imports into batches of 20 or fewer cards; for very large decks, let
-   the user know the Anchrs web upload linked above can approve and save the
-   whole deck automatically.
+   larger imports into batches of 20 or fewer cards. For very large decks,
+   when web import is available the learner can preview the supported cards
+   there and approve them together before the website saves them in batches.
 3. Preserve source scheduling by default (`start_fresh` omitted or `false`):
    Anchrs starts active new cards due at import (`initialize_new_card`),
    preserves supported source due dates (`preserve_source_due_date`), and for
@@ -158,8 +192,12 @@ card, use `manage-flashcards`. For studying imported cards once saved, use
    field/warning acceptances), unsupported/rejected cards with reasons, planned
    scheduling outcomes (including any `import_held` cards and derived vs.
    preserved due dates), omitted styling/table layout warnings, and any
-   requested fresh-start choice. Await explicit approval before calling
-   `commit_flashcard_import`.
+   requested fresh-start choice. Explain that saving even one card keeps a
+   private archive of the entire file and its decoded contents, including
+   unselected cards, media and original reviews. New cards count toward the
+   account's lifetime import allowance. Deleting cards leaves the archive and
+   the count intact. Show the plan's remaining allowance and obtain explicit
+   approval for this batch before calling `commit_flashcard_import`.
 
 ## Commit safely, batch cleanly, and handle limits
 
@@ -176,20 +214,16 @@ card, use `manage-flashcards`. For studying imported cards once saved, use
   duplicate cards and never charge the free allowance twice. Previously deleted
   imported cards remain tombstones (`destination_deleted`) and are not
   recreated.
-- **Allowance and Premium (`payment_required`):** Every Anchrs account includes
-  a lifetime allowance of free imported flashcards shared across web and chat.
-  Plan results report it in `allowance` (`free_limit`, `used`, `remaining`,
-  `premium`); quote those values instead of assuming a number. Staging,
-  analysis, inspection, preview, and planning stay free after the allowance is
-  used. If
-  `commit_flashcard_import` returns `payment_required`
-  (`error` under `_meta` is `payment_required`), report the returned `used`, `remaining`,
-  and `requested_count`, confirm zero cards from that batch were saved, and
-  offer the returned `upgrade_url`
-  for Anchrs Premium or an explicitly approved smaller selection within
-  `remaining`. This is a billing limit, not an auth error—never suggest
-  reconnecting, deleting cards to reset the counter, or bypassing the import
-  pipeline with `create_flashcards`.
+- Web and chat share one lifetime allowance. Use the plan's `allowance`
+  (`free_limit`, `used`, `remaining`, `premium`) to explain the account's
+  current access. Existing entitlements can allow imports beyond the limit.
+  Staging, inspection, preview and planning remain available.
+- If `commit_flashcard_import` returns `payment_required`, report `used`,
+  `remaining` and `requested_count` and confirm that this batch saved no cards.
+  Only when `remaining` is positive, offer to plan a smaller selection that
+  fits and obtain fresh approval. Otherwise stop. Never offer a purchase,
+  link to checkout, suggest reconnecting or deleting cards to restore the
+  allowance, or substitute `create_flashcards`.
 - Report created, already-committed, held, and rejected counts accurately from
   saved receipts, and never claim archived source reviews are live Anchrs
   reviews.

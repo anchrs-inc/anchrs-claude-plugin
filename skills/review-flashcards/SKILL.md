@@ -1,6 +1,6 @@
 ---
 name: review-flashcards
-description: Check how many saved Anchrs flashcards are due, explain due status, or quiz the learner on cards ready now. Use the ordinary scheduler when saving learner-chosen ratings; explicit practice without saving uses account reads only. Excludes one-off quizzes from supplied material, creating cards, reminders, and explicitly requested assistant-selected next-review dates.
+description: Check how many saved Anchrs flashcards are due, explain due status, or quiz the learner on cards ready now. Use the ordinary scheduler when saving learner-chosen ratings; explicit practice without saving uses account reads only. Also covers a daily quiz the learner asks for. Excludes one-off quizzes from supplied material, creating cards, other reminders, and explicitly requested assistant-selected next-review dates.
 ---
 
 # Review Anchrs flashcards
@@ -16,6 +16,31 @@ dates. If the user explicitly asks you to choose the next review dates, use
 the bundled `conversational-review` skill instead. Do not switch scheduling
 paths because a returned card's current scheduler is `plugin_adaptive` or the
 batch is `mixed`; an ordinary review resumes backend scheduling.
+
+## When Anchrs is not connected yet
+
+Adding this plugin does not connect an Anchrs account. When no Anchrs tools are
+available, or one asks for sign-in:
+
+1. Do what you can here in the chat first, such as drafting the cards. Saved
+   cards and their due dates cannot be read until the account is connected.
+2. When the learner wants something saved or read, give these steps as a short
+   numbered list. If a button to connect Anchrs appears in the chat, point to it
+   instead.
+   - Open **Customize**, then **Plugins**, then **Anchrs Flashcards**, then its
+     **Connectors** tab.
+   - Choose **Add** if it is there, then **Connect**. Sign in, or create a free
+     Anchrs account with Google or an email address. Accounts are for people 18
+     or older.
+   - Come back to this chat and say **done**.
+3. When they are back, check the account with `get_account`, then finish what
+   they asked for. Cards they already approved here need no second look and are
+   never pasted again.
+4. If it still is not connected, help with the one step they are stuck on. Only
+   when they find no way to add it, say that on a Team or Enterprise plan an
+   Owner adds the connector first.
+5. If they do not want an account, keep helping in the chat and do not ask
+   again. Never say that a card in the chat is saved.
 
 ## Keep one account for this session
 
@@ -202,6 +227,29 @@ batch is `mixed`; an ordinary review resumes backend scheduling.
   timezone or explicitly labeled UTC. A skipped or unanswered card has no
   saved review and must not count toward completion.
 
+## Daily quiz
+
+Only when `get_daily_quiz` is among your tools. Otherwise say that Anchrs has no
+daily quiz on this connection and offer a review now.
+
+- For a request such as “quiz me every morning,” settle the time, then create a
+  daily schedule with the host's own scheduling feature. Write each day's steps
+  into the schedule, because a scheduled run may start without this
+  conversation. If one already exists for Anchrs, change it instead. If the host
+  cannot schedule, say so and stop.
+- Once the schedule exists, call `start_daily_quiz` with its first run as
+  `first_quiz_at`. This records the start and schedules nothing itself.
+- On each run call `get_daily_quiz` and go by its `status`. For `question`, send
+  only that question as text and wait; when `last_question` is true, add that the
+  quiz stops after today unless they answer. For `no_question`, send nothing.
+  For `stop`, send nothing and turn the schedule off. For `not_started`, call
+  `start_daily_quiz` only if the learner asked for this schedule.
+- When the learner answers, read the card with `get_flashcard(id: card_id)`, show
+  its answer, and let them choose the rating before `submit_review`, as in the
+  conversation-led flow above. Then offer the rest of the due cards. Do not open
+  the quiz view during a scheduled run, where it may not appear.
+- To change or stop it, change or turn off the host's schedule.
+
 ## Finish and recover
 
 - End when the user stops, the agreed limit is reached, or the due queue is
@@ -240,5 +288,6 @@ batch is `mixed`; an ordinary review resumes backend scheduling.
   the learner is caught up, and keep that statement within its returned scope.
   If the count cannot be refreshed, say the remaining total is unconfirmed;
   confirmed saved reviews remain saved. Review counts and
-  schedules are not measured retention or mastery. This workflow creates no
-  reminder, calendar event, or autonomous future study session.
+  schedules are not measured retention or mastery. Apart from a daily quiz the
+  learner asks for, this workflow creates no reminder, calendar event, or
+  autonomous future study session.

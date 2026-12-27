@@ -1,8 +1,8 @@
 {
   "name": "anchrs",
-  "displayName": "Anchrs Flashcards",
-  "version": "0.6.3",
-  "description": "Turn supplied notes, conversations, and Anki decks into saved flashcards, quiz yourself with spaced repetition, and return to review what you learn.",
+  "displayName": "Anchrs Flashcards: Study & Quiz",
+  "version": "0.6.6",
+  "description": "Study for an exam, or anything you want to memorize. Get practice questions from your lecture notes, a study guide, a vocabulary list or any topic, then keep what you missed as flashcards that come back with spaced repetition. For exam prep, certification and language learning. Imports Anki decks. Practice needs no account; saving cards needs a free Anchrs account, for ages 18 and up.",
   "author": {
     "name": "Anchrs",
     "url": "https://anchrs.com"
@@ -11,6 +11,7 @@
   "keywords": [
     "flashcards",
     "spaced repetition",
+    "memorization",
     "anki",
     "import",
     "study",

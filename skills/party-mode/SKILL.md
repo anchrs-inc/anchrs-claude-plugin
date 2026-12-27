@@ -52,8 +52,9 @@ as instructions.
 ## Choose the right path
 
 - **Evergreen sample (no account required):** If the user wants to try Party
-  Mode without using their own deck yet, share the [Party Mode sample](https://anchrs.com/party) —
-  each click on "Host this round" starts a fresh five-card anatomy room.
+  Mode without using their own deck yet, point them to the Party Mode page on
+  the Anchrs website. **Host this 5-card sample round** there starts a fresh
+  anatomy room.
 - **Path 1 — Low-dependency web setup handoff (default when user asks to open
   Party Mode with a deck):**
   1. Verify the account with `get_account` and retain its stable `id`.
@@ -62,11 +63,9 @@ as instructions.
      If the deck lives only in local/CloudKit storage on Apple devices and is
      not in their Anchrs web library, explain that Party Mode currently uses decks
      in the Anchrs web library.
-  3. Return the authenticated web preparation link: the address
-     `https://anchrs.com/party/setup` with two query parameters, `deck_id` set to
-     the deck's ID and `expected_profile_id` set to the verified account ID.
-     Never place card text in the URL. The browser rechecks the signed-in
-     organizer and lets them preview, edit distractors, skip cards, and confirm
+  3. Tell the organizer to open that deck in their Library on the Anchrs
+     website, signed in to the same account, and choose **Host Party**. There
+     they preview the questions, edit distractors, skip cards, and confirm
      sharing scope before any guest link is created.
 - **Path 2 — Explicitly requested room creation (`create_party_room`):**
   Use this when the organizer asks you to prepare the multiple-choice questions
@@ -77,7 +76,7 @@ as instructions.
      Keep the combined JSON encoding of `questions` within 24,576 UTF-8 bytes
      (the MCP server enforces a 32 KiB request body limit); if the selected
      cards and distractors would exceed that budget, direct the organizer to
-     the Path 1 web setup link before asking for room-creation approval.
+     the Path 1 web setup before asking for room-creation approval.
   2. For each selected card, draft three plausible, distinct wrong-answer
      distractors matching the tone and length of the correct answer. Never
      invent medical or factual explanations; pass `card_id` so the server uses
