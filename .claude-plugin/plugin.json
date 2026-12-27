@@ -1,7 +1,7 @@
 {
   "name": "anchrs",
-  "displayName": "Anchrs Flashcards: Study & Quiz",
-  "version": "0.6.6",
+  "displayName": "Anchrs Flashcards",
+  "version": "0.6.7",
   "description": "Study for an exam, or anything you want to memorize. Get practice questions from your lecture notes, a study guide, a vocabulary list or any topic, then keep what you missed as flashcards that come back with spaced repetition. For exam prep, certification and language learning. Imports Anki decks. Practice needs no account; saving cards needs a free Anchrs account, for ages 18 and up.",
   "author": {
     "name": "Anchrs",
