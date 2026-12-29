@@ -17,6 +17,37 @@ the bundled `conversational-review` skill instead. Do not switch scheduling
 paths because a returned card's current scheduler is `plugin_adaptive` or the
 batch is `mixed`; an ordinary review resumes backend scheduling.
 
+## Try one saved card
+
+For an accepted one-card invitation from `create-flashcards` or a request to
+try the first card saved from a preview, use only that receipt or handoff ID.
+This is one question in chat. Do not open or substitute the due queue. Leave
+the separate first-card walkthrough to `onboarding`. Omit its marker here.
+Keep the checks silent. Leave out tool names, IDs and policy explanations.
+
+1. Keep the original verified account and resolve any uncertain rating first. Call
+   `get_review_context` with that `card_id` and `history_limit` of 1. On
+   every check, match both `id` and `deck_id` under `card` to the original
+   receipt or preview message. Stop if either ID is missing or has changed.
+   Check that the card is active and due at `server_time`, with no snooze still in effect.
+   Both `verified_review_count` and `legacy_unclassified_events` in `history`
+   must be zero. If unsure, unavailable or already rated, including Again,
+   give only a one-sentence reason, such as “You’ve already reviewed that one.”
+   End the reply there. Do not suggest a different card or list alternatives.
+2. Ask only the current front. Skip any preamble about eligibility or history.
+   Wait for an attempt or a request to reveal.
+   Show the back and briefly explain any gap. Ask how it felt. Wait for the
+   learner to choose Again (0), Hard (2), Good (4) or Easy (5). Never infer
+   a rating from the answer. Practice without saving ends before any write.
+3. Use ordinary `submit_review` with that choice, the current `review_version`,
+   the verified profile when advertised and one stable retry key. Retry an
+   uncertain result unchanged. On an explicit stale rejection, repeat step 1
+   with `get_review_context` before asking to continue. A fresh version or
+   `get_flashcard` alone cannot rule out a rating on another device. If still
+   eligible, ask before a fresh attempt and obtain a new choice.
+4. Complete only the confirmed `review_id` once with `complete_review_session`.
+   Say when that card comes back using `due_at` with timezone. Stop there.
+
 ## When Anchrs is not connected yet
 
 Adding this plugin does not connect an Anchrs account. When no Anchrs tools are

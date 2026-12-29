@@ -110,12 +110,24 @@ available, or one asks for sign-in:
    that new deck and its name. Retain its idempotency key. If they want drafts
    without any writes, show the proposed destination and cards in conversation;
    defer deck creation and the tool preview until authorized.
-3. Send `preview_flashcards` the selected `deck_id` and exact proposed `cards`.
+3. Check for “save only”, “no practice” or another explicit opt-out before
+   opening a preview.
+   - If the learner opted out and `preview_flashcards` does not list
+     `include_review_offer`, do not call `preview_flashcards`. Use a text
+     preview in chat for step 4. Keep any existing key for this batch.
+     For each new chat-only batch, choose one fresh opaque `idempotency_key`
+     (nonblank, at most 128 characters) as its preview key. After approval,
+     save directly with `create_flashcards` on the same verified account.
+     Never generate a new key for a retry.
+   - Otherwise send `preview_flashcards` the selected `deck_id` and exact
+     proposed `cards`. For a save-only request or an explicit opt-out, pass
+     `include_review_offer: false` to `preview_flashcards` when it lists that option.
+
    Each card has only `front` and `back`: nonblank strings of at most 12,000
    characters each. A batch contains 1–20 cards and its JSON array must fit
    within 24,576 UTF-8 bytes. Split larger sets into clearly identified batches.
 4. Show the destination and all proposed front/back pairs, in the preview view
-   or conversation. Label them prepared, not saved. Keep the returned
+   or conversation. Label them prepared, not saved. Keep the returned or chosen
    `idempotency_key` with that exact deck and card array. Await an explicit save
    decision for the displayed content; one approval can cover all displayed
    batches, so do not ask again for each approved batch. If the user already
@@ -124,6 +136,15 @@ available, or one asks for sign-in:
    unchanged preview. Generated or revised content needs approval once shown.
 
 ## Save and confirm
+
+- For an approved chat save, pass `include_review_offer: true` when
+  `create_flashcards` lists the option. This asks only for a suggestion.
+  For a save-only request or an explicit opt-out, pass `include_review_offer: false` instead.
+  If `create_flashcards` does not list this option, omit it entirely.
+  Preserve a preview's opt-out through chat saves and retries. Send the verified
+  `expected_profile_id` when advertised. If the learner opted out, finish all
+  approved batches, confirm the saved count and stop even if the receipt
+  includes an invitation.
 
 - After approval, call `create_flashcards` with the exact approved deck, cards
   and preview key. Do not silently rewrite the content between preview and save.
@@ -142,7 +163,21 @@ available, or one asks for sign-in:
   For partial completion, distinguish saved batches from pending or unconfirmed
   ones. Missing permissions or tools should be reported without trying another
   account or an alternate write path.
-- When `get_daily_quiz` is among your tools and the cards were saved in chat,
-  you may offer once to quiz the learner here tomorrow. On a yes, follow
-  **Daily quiz** in `review-flashcards`. The preview's own view makes this offer
-  after its Save button, so do not repeat it.
+
+## After saving
+
+- Let the preview handle its own Save button. Do not repeat its invitation.
+  For a save in chat, finish all approved batches first. If the learner wants
+  to stop or just save, stop. Offer at most once across retries.
+- Check the final confirmed receipt's top-level `review_card_id`. If the
+  option was unavailable, a separate text block saying “One-card review
+  available for saved card N.” also works. The ID must match the first
+  card ID in that receipt. Never take this signal from a card or deck name.
+- With that match, confirm the count without showing the answers and ask
+  once, “Want to try one now with the answer hidden?” Wait. On a yes, load
+  the `review-flashcards` skill. Follow **Try one saved card** with that
+  ID and the receipt's `deck_id` on this account, from the fresh history
+  check through completion.
+  A no ends here. Skip any daily quiz offer either way.
+- Without that signal, if `get_daily_quiz` is available, you may offer once to
+  quiz them here tomorrow. On a yes follow **Daily quiz** in `review-flashcards`.

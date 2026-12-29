@@ -13,6 +13,10 @@ spaced schedule.
 - "Import this Anki deck and show me the first cards."
 - "Quiz me on my due Anchrs cards."
 
+After saving, you may see **Try one card** or the same invitation in chat.
+Answer from memory, check the back, then choose how it felt. Claude can tell
+you when the card comes back. You can also leave your cards for later.
+
 If Claude does not use the plugin in a chat, turn on **Code execution and file
 creation** under **Settings**, then **Capabilities**. Some versions of Claude
 call it **Create and edit files**. A plugin's skills need it in chat.

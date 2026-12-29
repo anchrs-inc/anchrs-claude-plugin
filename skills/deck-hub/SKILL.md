@@ -68,6 +68,9 @@ decide what you do.
    copies up to 200 cards a call. If the result says the copy is not finished
    yet, say how many cards are in so far and call again with the same deck to continue; the cards
    already copied stay. A deck added before returns the same copy.
+   If the result offers a comparison in the learner’s Library, share that link.
+   Only the learner can confirm an update there. Adding again or starting a
+   review leaves their copy as it is. Refresh the queue after they update it.
 4. The `id` of the result's `library_deck` is the deck for `get_due_cards`. Offer to
    start reviewing it (see `review-flashcards`); the first 20 cards are due at
    once and later groups of 20 on the following days.
@@ -88,8 +91,8 @@ out and why. To share cards from the conversation, create and save them first
 2. Ask the learner for the decisions that are theirs, and do not choose them
    silently:
    - **Visibility.** `listed`: anyone can find it in Deck Hub search and
-     browse. `unlisted`: only people with its link. There is no default;
-     ask every time.
+     browse. `unlisted`: only people with its link. Ask for each new share
+     or update. Keep that choice when refreshing the same preview.
    - **The author name** shown with the deck, 1 to 50 characters, never
      containing "Anchrs". Anyone, signed in or not, can read it. The account
      email is never shown.
@@ -111,25 +114,50 @@ out and why. To share cards from the conversation, create and save them first
      and are removed, and that the link stays the same;
    - the Community Guidelines sentence from `sentence` under `guidelines`, its link and
      its version, word for word.
-4. Ask explicitly: "Publish this to Deck Hub, and do you confirm that you have
-   read and follow the Community Guidelines?" Wait for clear agreement to both.
-   Silence, a thumbs-up to something else, or enthusiasm about the deck is not
-   agreement. Never say the confirmation on the learner's behalf and never carry
-   agreement over from an earlier publish: every publish and every new version needs its
-   own.
-5. Only then call `publish_deck_share` with the `preview_key` from that preview
-   and `accepted_guidelines: true`. Give the learner the public link and say
-   how to remove it. If `email_sent` is true, say that an email about it went
-   to their account address. If it is false, the deck is published all the
-   same: say that the email could not be sent, so they should keep the link and
-   the removal instructions, and do not publish again.
-6. If the learner changes anything, or the server says the deck changed, the
-   key expired or the Guidelines changed, preview again and ask again. A key
-   works once; never reuse or invent one. If a publish was refused, nothing was
-   published: say why in the server's words (for example a content check, a
-   limit of 10 publishes an hour and 50 a day, or a ban) and what the learner
-   can do. If the answer to a publish is uncertain, check `search_deck_hub`
-   with `mine: true` before previewing again.
+4. Keep the returned choices and deck ID for this share. If `can_publish`
+   is false or the key is missing, explain the blocker and stop. Otherwise
+   ask “Do you want to publish this version to Deck Hub and confirm that
+   you’ve read and follow the Community Guidelines?” Stop and wait for a
+   clear yes to both. If they decline, stop. Never confirm on the learner’s
+   behalf or carry approval over from a previous preview.
+5. Only then call `publish_deck_share` with the latest `preview_key` and
+   `accepted_guidelines: true`. Always include `supports_preview_refresh: true`
+   when the tool advertises it. Let the server check expiry. Never reuse
+   or invent a key.
+6. Only on `published: true`, share the public link and how to remove the deck.
+   If `email_sent` is true, mention the confirmation email. If false, explain
+   that the deck is live and the email could not be sent. Tell the learner
+   to keep the link and removal instructions. Do not publish again.
+
+### Resume after a pause
+
+On `published: false` with a refreshed `preview`, use it directly, even if
+it arrives as JSON text in a `preview_expired` error. Check the `id` under
+`account` and the `id` under the preview’s `library_deck` against the original.
+Stop on a mismatch. Never show keys or technical errors.
+
+- For `confirm_preview`, say “I’ve refreshed the preview and kept your
+  choices.” Make clear that nothing new has been published. Show the
+  details from step 3 compactly, including the current Guidelines. If
+  `content_changed` or `guidelines_changed` is true, highlight the change
+  using only the details available. Skip setup and any extra preview call.
+  Ask the single question in step 4 again and stop.
+  Wait for a fresh yes before using the new key, even after another pause.
+- For `preview_blocked`, a missing key or any blocker, explain what needs
+  attention. Do not ask to publish or retry.
+- Only for an older `preview_expired` response **without** a preview, call
+  `preview_deck_share` once on the same verified account and deck if you know
+  the exact prior title, description, tags, author name, license and visibility.
+  Preserve empty choices too. Check the listing, show the result as in
+  step 3 and follow step 4. If details are missing, ask only for those.
+
+If the learner edits a choice, preview the change before asking again.
+On `deck_changed`, stop and check what changed. Never apply earlier choices
+to a different listing, an intervening release or a withdrawn deck. If the
+server reports `guidelines_changed` without a preview, get a new preview
+and show the current terms before asking again. For other refusals,
+explain the reason and next step. If the answer to a publish is uncertain,
+check `search_deck_hub` with `mine: true` before previewing again.
 
 `search_deck_hub` with `mine: true` shows the learner's own shared decks with
 their status (`published`, `hidden` for review, `removed`), whether they are
