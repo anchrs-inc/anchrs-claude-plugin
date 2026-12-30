@@ -89,6 +89,9 @@ available, or one asks for sign-in:
 
 Use the bundled `create-flashcards` skill for card
 quality, exact approval and write recovery.
+For a screenshot, recording or video, follow its file guidance. Drafting
+alone never transfers the file. Preserve an approved attachment through
+preview, save and retry. If unavailable, offer the Anchrs Library editor.
 
 1. When the learner wants the draft saved, select and verify the connection as
    above. An ordinary identity check uses `get_account` without arguments. If
@@ -126,6 +129,11 @@ the creation receipt, including the receipt-based **Try this card** message from
 the preview. Never substitute a card from the due queue. If a different review
 widget is active, resolve uncertain operations and end that interaction before
 starting this chat walkthrough.
+For a media prompt, use only the returned card practice link if chat cannot
+show the front safely. Keep filenames, descriptions, transcripts, creator
+voice and the back hidden until reveal. Personal hints and files stay in the
+learner's private controls. Never request or repeat them in chat. An
+unavailable file does not count as a missed answer.
 
 1. On the same verified account, call `get_flashcard(id: returned_card_id)` for
    its current question, answer, due state and `review_version`. Pass the
@@ -149,7 +157,11 @@ starting this chat walkthrough.
    does not switch to assistant-selected scheduling.
 3. Show only the front. Let the learner recall the answer and reveal it on
    request or after their attempt. Wait for their choice of Again (0), Hard (2),
-   Good (4) or Easy (5). A recall attempt is not a rating.
+   Good (4) or Easy (5). A recall attempt is not a rating. For an attachment,
+   follow the media guidance in `review-flashcards`. Show the file or wait
+   for confirmation that they used the exact practice link. If the file
+   was unavailable, leave the card unrated. After successful presentation
+   include `media_presented: true` when the rating tool advertises it.
 4. Submit the chosen rating with `submit_review`, the current review version,
    verified profile assertion when advertised, and a stable retry key. For this
    explicitly requested saved first-card review, pass `onboarding: true` to

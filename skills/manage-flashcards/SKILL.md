@@ -96,6 +96,37 @@ recent history; label its coverage instead of claiming it is the full history.
   link. An edit is saved only after a successful receipt; an unchanged version
   or lack of an error is not a save receipt.
 
+## Change an attachment or private hint
+
+- Preserve existing media when changing wording. Omit both `media` and
+  `remove_media` unless the learner explicitly requested an attachment change.
+  Do not change an imported Anki file through the authored attachment tools.
+- For an approved replacement, use the staging checks in
+  `create-flashcards`. Preview the edit in chat without opening a new-card
+  save button. Show the proposed side, file, description or transcript,
+  hint, any coverage, pause or examples and the separate voice explanation.
+  Replacing the primary file replaces its explanation as well. Confirm
+  both files or direct the user to the editor. Use `update_flashcard` with
+  `media` and the exact approved text on both sides. To remove the attachment
+  alone use `remove_media: true` instead. Require the verified
+  `expected_profile_id` and the current version. If the host lacks these
+  options, direct the user to edit that card in the Anchrs Library.
+- For personal reminders, direct the learner to Personalize my hint after
+  reveal in a supported quiz or to the Anchrs Library. They can add a
+  private photo or audio memo on their own copy, including one from Deck
+  Hub. Never ask for its contents in chat. Never read private widget
+  metadata into model text or copy it to a public field.
+- Use `set_flashcard_cue` from chat only when advertised and the learner
+  explicitly supplied and approved the exact new cue in this conversation.
+  Pass the selected `card_id`, current `review_version`, verified
+  `expected_profile_id`, a fresh `idempotency_key` and the approved `cue`
+  up to 200 characters. Use empty text only for an explicit text removal.
+  Omitting `upload_id` and `remove_media` preserves the private file.
+  Leave file additions and removals to the private editor. Confirm the
+  receipt account and card ID without repeating the cue. Use the new
+  version on the next operation. Retry uncertain changes unchanged on the
+  same account.
+
 ## Delete one selected card
 
 - Delete only on an explicit request for that selected card. A clear request

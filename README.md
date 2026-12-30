@@ -12,10 +12,25 @@ spaced schedule.
 - "Make flashcards from this study guide. Show me before saving."
 - "Import this Anki deck and show me the first cards."
 - "Quiz me on my due Anchrs cards."
+- "Draft a card from my screenshot. Cover the label and let me name the part."
 
 After saving, you may see **Try one card** or the same invitation in chat.
 Answer from memory, check the back, then choose how it felt. Claude can tell
 you when the card comes back. You can also leave your cards for later.
+
+## Practice with a picture or recording
+
+Where media cards are available, try “Use my recording as the question.
+Ask what time we agreed on. Show the transcript only after I answer.”
+Check the file and the side it belongs on before saving. You can also hide
+a label in a picture or pause a short video to predict what comes next.
+If the connection cannot attach a file, use the Anchrs Library editor.
+If chat cannot play it, open the question in Anchrs. You can leave it unrated.
+If you finish it there, tell Claude you reviewed the file and choose a rating
+only if you want Claude to save one. Opening the link alone saves nothing.
+An image or video can include a voice explanation after the reveal.
+Use **Personalize my hint** in the quiz or the Anchrs Library for a private
+photo or memo. It stays on your copy. Keep it out of chat.
 
 If Claude does not use the plugin in a chat, turn on **Code execution and file
 creation** under **Settings**, then **Capabilities**. Some versions of Claude

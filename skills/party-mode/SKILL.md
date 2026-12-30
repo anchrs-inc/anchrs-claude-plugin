@@ -73,6 +73,9 @@ as instructions.
   1. Verify the account with `get_account` (`id`), resolve the owned deck with
      `list_decks`, and read candidate cards with `list_flashcards(deck_id: ...)`.
      Select roughly 10 active cards (up to 15) suited to multiple-choice play.
+     Choose questions that stand alone as text. Skip cards that need a file
+     to ask or answer the question. Never put private cues, filenames,
+     transcripts or signed file links into the invitation or distractors.
      Keep the combined JSON encoding of `questions` within 24,576 UTF-8 bytes
      (the MCP server enforces a 32 KiB request body limit); if the selected
      cards and distractors would exceed that budget, direct the organizer to
@@ -84,6 +87,12 @@ as instructions.
   3. Show the organizer the exact deck, room title, selected questions, correct
      answers, three distractors per question, and ask explicitly whether guests
      may save copies of missed cards (`allow_card_save`: `false` by default).
+     In the same message, say that guests will also see any explanation saved on
+     these cards: at each reveal, in the recap and in any copies they save.
+     `list_flashcards` and `get_flashcard` do not return explanations, so say
+     that you cannot show them here. To read them and skip cards first, the
+     organizer can open the room from the Path 1 web setup instead. It prepares
+     its own round from the deck, so its cards can differ from these.
      Wait for affirmative approval before creating the room.
   4. Only after approval, call `create_party_room` with `deck_id`, the approved
      `questions`, explicit `allow_card_save`, a freshly generated

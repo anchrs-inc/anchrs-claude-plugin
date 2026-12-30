@@ -53,6 +53,19 @@ chat-led session follows the fallback below.
 
 ## Review and schedule
 
+Follow the media guidance in `review-flashcards` on every card. Keep
+filenames, transcripts, creator voice and later frames hidden until reveal.
+Private hints, photos and memos stay in the learner's own controls even
+after reveal. Never place them in chat. For a front chat cannot play, offer only
+the returned card practice link in `import_content`. Never expose signed
+file links. Skip an unavailable card without a rating or a schedule change.
+For an attached picture, audio or video, including imported media, show
+the file or wait for explicit confirmation that the learner reviewed it
+using the exact Anchrs practice link. A link alone cannot authorize a grade.
+Only then, if advertised, send top-level `media_presented: true` on
+`submit_adaptive_review` and any identical retry. Omit it on a text card
+with only a private cue. Always wait for the learner's rating.
+
 1. Select owned due cards with `list_flashcards` and `due_only: true`, plus an
    optional `deck_id` and `limit`. Preserve the returned ascending-ID order;
    continue with `after_id: next_after_id` when another page is needed. This

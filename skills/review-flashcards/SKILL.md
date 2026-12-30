@@ -109,6 +109,45 @@ available, or one asks for sign-in:
   the selected connection's embedded quiz when supported, as described below
   or in `review-flashcards`. Do not start a parallel chat quiz.
 
+## Practice with images, audio and video
+
+- Apply this to every review, including a single saved card and practice
+  without saving. Use the current front and back returned for this review.
+  Anchrs can select a previously approved example after successful recalls.
+  Do not choose a different example, invent a substitute or combine answers.
+- Before reveal, never expose filenames, answer-side media, creator voice
+  explanations, later frames or variant answers. Show a public hint,
+  description or transcript only when the learner deliberately requests
+  that specific help. Warn that a transcript or description may reveal
+  the answer. Never put signed file links or upload handles in chat.
+- Private hints, photos and recordings are available only through the
+  learner's own controls. Direct them to My private hint on the question
+  or Personalize my hint after reveal. Never ask them to put a private
+  hint into chat. Never read private widget metadata into model text.
+  Revealing an answer does not reveal a private hint.
+- When the quiz is active, leave playback, marking an image, predictions,
+  revealing answers and ratings to its controls. If chat cannot present a
+  file, look in the corresponding side of `import_content` for the returned
+  Anchrs practice link for this card. Share that question link unchanged at
+  the appropriate time. Do not send a file link or a page showing both sides.
+  For a missing front, wait for the learner to open the question or skip it.
+  If no safe link is available, direct them to the same card in their Library.
+- Missing media is never a failed recall. Do not rate, reschedule or count
+  a skipped card. A mark, hint or prediction never implies a rating. If a
+  review might already have been saved on another surface, check its current
+  version and history before offering to save anything in chat.
+- For a requested saved review, check whether the rating tool advertises
+  `media_presented`. For a card with an attached image, audio or video,
+  including an imported picture or recording, require successful presentation
+  or explicit confirmation that the learner reviewed the exact card in Anchrs.
+  A link, a file reference or a text-only prompt is insufficient. If the host
+  cannot show the file, wait for that confirmation and their chosen rating.
+  Never grade a missing file. When supported, include top-level
+  `media_presented: true` on that `submit_review` request and retain it on
+  retries. The widget handles `submit_review_batch` once all required files
+  have been presented. Omit the field on text-only cards, including cards
+  with just a private cue. A private hint is never required for a grade.
+
 ## Make due status clear
 
 - **Due now** means ready to review now: newly saved cards and cards whose next

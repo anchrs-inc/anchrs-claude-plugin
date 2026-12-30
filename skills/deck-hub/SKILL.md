@@ -80,6 +80,15 @@ decide what you do.
 
 ## Share the learner's own deck
 
+If the preview reports `media_review_required`, stop before publishing.
+Use the returned instructions to review and confirm files in the Anchrs web
+sharing flow. A chat approval cannot complete that check. Report any private
+practice restrictions exactly as returned. Never silently strip attachments
+to publish. Ask the author to check their rights to share the full files,
+voice explanations, descriptions, public hints and approved examples.
+Personal text, photos and recordings stay on each learner's own copy.
+Never request those private materials in chat or include them in a release.
+
 Only decks in the learner's Anchrs web library can be shared, and only cards
 they own: practice questions, cards imported from Anki, cards added from Deck
 Hub and paused cards are never published. The preview says how many were left
