@@ -9,7 +9,7 @@
     {
       "name": "anchrs",
       "source": "./",
-      "description": "Study for an exam, or anything you want to memorize. Get practice questions from your lecture notes, a study guide, a vocabulary list or any topic, then keep what you missed as flashcards that come back with spaced repetition. For exam prep, certification and language learning. Imports Anki decks. Practice needs no account; saving cards needs a free Anchrs account, for ages 18 and up."
+      "description": "Save flashcards in Claude and review them in the Anchrs iOS app on iPhone or iPad. Sign in with the same account to keep your progress in sync, including ratings and due dates. Study for an exam or memorize vocabulary with practice questions from lecture notes, a study guide or any topic. Save what you miss for spaced repetition. Import Anki decks for exam prep, certification or language learning. Practice needs no account. Saving requires a free Anchrs account for ages 18 and up."
     }
   ]
 }
